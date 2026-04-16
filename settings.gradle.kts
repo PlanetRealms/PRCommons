@@ -1,1 +1,1 @@
-rootProject.name = "MLPBots"
+rootProject.name = "MLPCommons"
