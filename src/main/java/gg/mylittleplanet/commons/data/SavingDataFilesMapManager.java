@@ -44,33 +44,6 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
         this.scheduleSaving(this::queueSave);
     }
 
-    /**
-     * Constructs a new SavingDataFilesMapManager.
-     *
-     * @param fileLoader        The file loader to use for loading files.
-     * @param mapType           The type of the map to manage.
-     * @param dataSavingManager The data saving manager to use for scheduling saves.
-     * @param gson              The Gson instance to use for serialization.
-     * @param file              The file or directory to save/load the map to/from.
-     * @param defaultFiles      A collection of default file names to load if the directory does not exist.
-     * @param forceDefaults     Whether to create the defaults even though the directory exists and just the file is missing.
-     */
-    public SavingDataFilesMapManager(@NotNull FileLoader fileLoader,
-                                     @NotNull Map<K, V> mapType,
-                                     @NotNull DataSavingManager dataSavingManager,
-                                     @NotNull Gson gson,
-                                     @NotNull File file,
-                                     @NotNull Collection<@NotNull String> defaultFiles,
-                                     boolean forceDefaults) {
-        super(mapType);
-        this.fileLoader = fileLoader;
-        this.dataSavingManager = dataSavingManager;
-        this.gson = gson;
-        this.file = file;
-        this.defaultFiles = defaultFiles;
-        this.forceDefaults = forceDefaults;
-    }
-
     public void queueSave() {
         dataSavingManager.queueSave(file.getPath() + " save", this::saveAction);
     }
