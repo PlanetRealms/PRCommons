@@ -1,3 +1,3 @@
-# MLP-Commons
-Common usage util for MLP plugins. Universal for proxy or bukkit plugins
+# PR-Commons
+Common usage util for PR plugins. Universal for proxy or bukkit plugins
 
