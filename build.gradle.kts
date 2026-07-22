@@ -1,8 +1,8 @@
 plugins {
     `java-library`
     `maven-publish`
-    id("io.freefair.lombok") version "8.14"
-    id("com.gradleup.shadow") version "9.1.0"
+    id("io.freefair.lombok") version "9.5.0"
+    id("com.gradleup.shadow") version "9.6.0"
 }
 
 repositories {
@@ -11,8 +11,10 @@ repositories {
     maven("https://jitpack.io")
 }
 
+val javaVersion = 21
+
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
 }
 
 dependencies {
@@ -22,38 +24,44 @@ dependencies {
     // Once this PR gets merged please switch back to the original morphia-core dependency and remove the forked one.
     // https://github.com/MorphiaOrg/morphia/pull/4159
     //api("com.github.ThomasWega.morphia:morphia-core:2.5_classloader-d0e18df745-1")
-    api("com.github.MorphiaOrg.morphia:morphia-core:pr-4159-classloader-SNAPSHOT")
+    implementation("com.github.MorphiaOrg.morphia:morphia-core:pr-4159-classloader-SNAPSHOT")
  //   api("dev.morphia.morphia:morphia-core:2.5.4-SNAPSHOT")
-    implementation("org.jetbrains:annotations:26.0.2")
+    implementation("org.jetbrains:annotations:26.1.0")
     implementation("org.reflections:reflections:0.10.2")
-    compileOnly("com.google.guava:guava:33.3.1-jre")
-    compileOnly("com.google.code.gson:gson:2.10.1")
-    compileOnly("net.kyori:adventure-text-minimessage:4.24.0")
-    compileOnly("net.kyori:adventure-text-serializer-gson:4.24.0")
-    compileOnly("net.kyori:adventure-text-serializer-plain:4.24.0")
-    compileOnly("net.kyori:adventure-text-serializer-legacy:4.24.0")
+    implementation("com.google.guava:guava:33.3.1-jre")
+    implementation("org.apache.commons:commons-text:1.15.0")
+    implementation("com.google.code.gson:gson:2.13.2")
+    compileOnly("net.kyori:adventure-text-minimessage:5.2.0")
+    compileOnly("net.kyori:adventure-text-serializer-gson:5.2.0")
+    compileOnly("net.kyori:adventure-text-serializer-plain:5.2.0")
+    compileOnly("net.kyori:adventure-text-serializer-legacy:5.2.0")
 }
 
 group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "commons"
-java.sourceCompatibility = JavaVersion.VERSION_21
 
 publishing {
     publications {
-        create<MavenPublication>("maven") {
+        create<MavenPublication>("shadow") {
+            from(components["shadow"])
             groupId = group.toString()
-            artifactId = rootProject.name
-            version = version
-            from(components["java"])
+            // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
+            artifactId = rootProject.name + "-shadow"
+            version = version.toString()
         }
     }
 }
 
 tasks {
+    jar {
+        enabled = false
+    }
     shadowJar {
+        archiveClassifier.set("")
         relocate("dev.morphia", "com.planetrealms.morphia")
         relocate("org.reflections", "com.planetrealms.reflections")
+        relocate("org.apache.commons.text", "com.planetrealms.text")
     }
 
     build {
@@ -63,7 +71,7 @@ tasks {
     compileJava {
         options.encoding = Charsets.UTF_8.name()
 
-        options.release.set(21)
+        options.release.set(javaVersion)
     }
     javadoc {
         options.encoding = Charsets.UTF_8.name()

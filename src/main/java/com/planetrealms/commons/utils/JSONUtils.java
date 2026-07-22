@@ -107,7 +107,6 @@ public class JSONUtils {
     }
 
     public static List<String> mergeDefaultsFromResource(@NotNull Gson gson, @NotNull File file, @NotNull InputStream defaultResourceStream) throws IOException {
-        final JsonParser jsonParser = new JsonParser();
         final JsonObject defaultJson = JsonParser.parseReader(new InputStreamReader(defaultResourceStream)).getAsJsonObject();
 
         JsonObject existingJson;
