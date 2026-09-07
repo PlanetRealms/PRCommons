@@ -28,6 +28,10 @@ public final class DataIndex<T, K> {
      * A human-readable name for debugging and error messages.
      */
     private final @NotNull String name;
+    /**
+     * The type of the indexed value.
+     */
+    private final @NotNull Class<T> dataType;
 
     /**
      * A function that extracts the index key from a value.
@@ -55,10 +59,12 @@ public final class DataIndex<T, K> {
      */
     public static <T, K> @NotNull DataIndex<T, K> ofImmutable(
             @NotNull final String name,
+            @NotNull final Class<T> dataType,
             @NotNull final Function<T, K> extractor
     ) {
         return new DataIndex<>(
                 name,
+                dataType,
                 extractor,
                 (_, ignored) -> {
                     throw new UnsupportedOperationException(
@@ -83,10 +89,21 @@ public final class DataIndex<T, K> {
      */
     public static <T, K> @NotNull DataIndex<T, K> ofMutable(
             @NotNull final String name,
+            @NotNull final Class<T> dataType,
             @NotNull final Function<T, K> extractor,
             @NotNull final BiConsumer<T, K> updater
     ) {
-        return new DataIndex<>(name, extractor, updater);
+        return new DataIndex<>(name, dataType, extractor, updater);
+    }
+
+    /**
+     * Check if this index can handle the given class type.
+     *
+     * @param clazz the class to check
+     * @return true if this index can handle the class, false otherwise
+     */
+    public boolean canHandle(@NotNull final Class<?> clazz) {
+        return dataType.isAssignableFrom(clazz);
     }
 
     /**

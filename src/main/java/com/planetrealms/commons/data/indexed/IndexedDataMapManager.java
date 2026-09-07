@@ -72,8 +72,12 @@ public abstract class IndexedDataMapManager<ID, T> {
 
         values.put(id, value);
 
-        for (final Map.Entry<? extends DataIndex<? extends @NotNull T, ?>, Map<Object, Set<ID>>> entry : indexes.entrySet())
-            addToIndex(entry.getValue(), entry.getKey(), id, value);
+        for (final Map.Entry<? extends DataIndex<? extends @NotNull T, ?>, Map<Object, Set<ID>>> entry : indexes.entrySet()) {
+            final DataIndex<? extends T, ?> index = entry.getKey();
+            if (!index.canHandle(value.getClass())) continue;
+
+            addToIndex(entry.getValue(), index, id, value);
+        }
 
         return true;
     }
@@ -88,8 +92,12 @@ public abstract class IndexedDataMapManager<ID, T> {
         final T value = values.remove(id);
         if (value == null) return false;
 
-        for (final Map.Entry<? extends DataIndex<? extends @NotNull T, ?>, Map<Object, Set<ID>>> entry : indexes.entrySet())
-            removeFromIndex(entry.getValue(), entry.getKey(), id, value);
+        for (final Map.Entry<? extends DataIndex<? extends @NotNull T, ?>, Map<Object, Set<ID>>> entry : indexes.entrySet()) {
+            final DataIndex<? extends T, ?> index = entry.getKey();
+            if (!index.canHandle(value.getClass())) continue;
+
+            removeFromIndex(entry.getValue(), index, id, value);
+        }
 
         return true;
     }
@@ -315,7 +323,6 @@ public abstract class IndexedDataMapManager<ID, T> {
         if (ids.isEmpty())
             indexMap.remove(key);
     }
-
 
     private @NotNull Map<@NotNull Object, @NotNull Set<@NotNull ID>> getIndexMap(
             @NotNull final DataIndex<? extends @NotNull T, ? extends @NotNull Object> index
