@@ -114,7 +114,7 @@ public abstract class IndexedDataMapManager<ID, T> {
      */
     public final <K> void updateByValue(
             @NotNull final T value,
-            @NotNull final DataIndex<@NotNull T, @NotNull K> index,
+            @NotNull final DataIndex<? extends @NotNull T, @NotNull K> index,
             @NotNull final K newKey
     ) {
         final ID id = primaryKeyExtractor.apply(value);
@@ -129,12 +129,12 @@ public abstract class IndexedDataMapManager<ID, T> {
      * @param newKey the new index key
      * @throws IllegalArgumentException if the value is not managed by this manager
      */
-    public final <K> void updateByKey(
+    public final <K, TT extends T> void updateByKey(
             @NotNull final ID id,
-            @NotNull final DataIndex<@NotNull T, @NotNull K> index,
+            @NotNull final DataIndex<@NotNull TT, @NotNull K> index,
             @NotNull final K newKey
     ) {
-        final T managedValue = values.get(id);
+        final TT managedValue = (TT) values.get(id);
 
         if (managedValue == null) {
             throw new IllegalArgumentException(
@@ -318,7 +318,7 @@ public abstract class IndexedDataMapManager<ID, T> {
 
 
     private @NotNull Map<@NotNull Object, @NotNull Set<@NotNull ID>> getIndexMap(
-            @NotNull final DataIndex<@NotNull T, ? extends @NotNull Object> index
+            @NotNull final DataIndex<? extends @NotNull T, ? extends @NotNull Object> index
     ) {
         final Map<Object, Set<ID>> indexMap = indexes.get(index);
 
