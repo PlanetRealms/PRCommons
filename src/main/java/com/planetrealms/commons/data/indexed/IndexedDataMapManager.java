@@ -28,11 +28,11 @@ public abstract class IndexedDataMapManager<ID, T> {
     @SafeVarargs
     protected IndexedDataMapManager(
             @NotNull final Function<@NotNull T, @NotNull ID> primaryKeyExtractor,
-            @NotNull final DataIndex<@NotNull T, ? extends @NotNull Object>... dataIndexes
+            @NotNull final DataIndex<? extends @NotNull T, ? extends @NotNull Object>... dataIndexes
     ) {
         this.primaryKeyExtractor = primaryKeyExtractor;
 
-        for (final DataIndex<T, ?> index : dataIndexes)
+        for (final DataIndex<? extends T, ?> index : dataIndexes)
             this.addIndex(index);
     }
 
@@ -42,7 +42,7 @@ public abstract class IndexedDataMapManager<ID, T> {
      * @param index the index to register
      * @throws IllegalArgumentException if an index with the same identity is already registered
      */
-    public final void addIndex(@NotNull final DataIndex<@NotNull T, ? extends @NotNull Object> index) {
+    public final void addIndex(@NotNull final DataIndex<? extends @NotNull T, ? extends @NotNull Object> index) {
         if (indexes.containsKey(index)) {
             throw new IllegalArgumentException(
                     "Index already registered: " + index.getName()
@@ -54,7 +54,7 @@ public abstract class IndexedDataMapManager<ID, T> {
         for (final Map.Entry<ID, T> entry : values.entrySet())
             addToIndex(indexMap, index, entry.getKey(), entry.getValue());
 
-        indexes.put(index, indexMap);
+        indexes.put((DataIndex<T, ?>) index, indexMap);
     }
 
     /**
@@ -72,7 +72,7 @@ public abstract class IndexedDataMapManager<ID, T> {
 
         values.put(id, value);
 
-        for (final Map.Entry<DataIndex<T, ?>, Map<Object, Set<ID>>> entry : indexes.entrySet())
+        for (final Map.Entry<? extends DataIndex<? extends @NotNull T, ?>, Map<Object, Set<ID>>> entry : indexes.entrySet())
             addToIndex(entry.getValue(), entry.getKey(), id, value);
 
         return true;
@@ -88,7 +88,7 @@ public abstract class IndexedDataMapManager<ID, T> {
         final T value = values.remove(id);
         if (value == null) return false;
 
-        for (final Map.Entry<DataIndex<T, ?>, Map<Object, Set<ID>>> entry : indexes.entrySet())
+        for (final Map.Entry<? extends DataIndex<? extends @NotNull T, ?>, Map<Object, Set<ID>>> entry : indexes.entrySet())
             removeFromIndex(entry.getValue(), entry.getKey(), id, value);
 
         return true;
@@ -106,28 +106,39 @@ public abstract class IndexedDataMapManager<ID, T> {
 
     /**
      * Update the index key for a value.
-     * <p>
-     * This method is only applicable for mutable indexes. For immutable indexes, it throws
-     * {@link UnsupportedOperationException}.
      *
      * @param value  the value to update
      * @param index  the index to update
      * @param newKey the new index key
-     * @throws IllegalArgumentException      if the value is not managed by this manager
-     * @throws IllegalArgumentException      if the index is not registered
-     * @throws UnsupportedOperationException if the index is immutable
+     * @throws IllegalArgumentException if the value is not managed by this manager
      */
-    public final <K> void update(
+    public final <K> void updateByValue(
             @NotNull final T value,
             @NotNull final DataIndex<@NotNull T, @NotNull K> index,
             @NotNull final K newKey
     ) {
         final ID id = primaryKeyExtractor.apply(value);
+        this.updateByKey(id, index, newKey);
+    }
+
+    /**
+     * Update the index key for a value by its primary key.
+     *
+     * @param id     the primary key of the value to update
+     * @param index  the index to update
+     * @param newKey the new index key
+     * @throws IllegalArgumentException if the value is not managed by this manager
+     */
+    public final <K> void updateByKey(
+            @NotNull final ID id,
+            @NotNull final DataIndex<@NotNull T, @NotNull K> index,
+            @NotNull final K newKey
+    ) {
         final T managedValue = values.get(id);
 
         if (managedValue == null) {
             throw new IllegalArgumentException(
-                    "Value is not managed by this manager: " + value
+                    "Value is not managed by this manager: " + id
             );
         }
 
@@ -249,8 +260,19 @@ public abstract class IndexedDataMapManager<ID, T> {
      *
      * @return a collection of all values
      */
+    @Unmodifiable
     public final @NotNull Collection<T> getValues() {
         return Collections.unmodifiableCollection(values.values());
+    }
+
+    /**
+     * Get an unmodifiable set of all primary keys.
+     *
+     * @return a set of all primary keys
+     */
+    @Unmodifiable
+    public final @NotNull Set<@NotNull ID> getKeys() {
+        return Collections.unmodifiableSet(values.keySet());
     }
 
     /**
@@ -266,7 +288,7 @@ public abstract class IndexedDataMapManager<ID, T> {
     @SuppressWarnings("unchecked")
     private static <ID, T> void addToIndex(
             @NotNull final Map<@NotNull Object, @NotNull Set<@NotNull ID>> indexMap,
-            @NotNull final DataIndex<@NotNull T, ? extends @NotNull Object> index,
+            @NotNull final DataIndex<? extends @NotNull T, ? extends @NotNull Object> index,
             @NotNull final ID id,
             @NotNull final T value
     ) {
@@ -280,7 +302,7 @@ public abstract class IndexedDataMapManager<ID, T> {
     @SuppressWarnings("unchecked")
     private static <ID, T> void removeFromIndex(
             @NotNull final Map<@NotNull Object, @NotNull Set<@NotNull ID>> indexMap,
-            @NotNull final DataIndex<@NotNull T, ? extends @NotNull Object> index,
+            @NotNull final DataIndex<? extends @NotNull T, ? extends @NotNull Object> index,
             @NotNull final ID id,
             @NotNull final T value
     ) {
