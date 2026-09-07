@@ -105,6 +105,54 @@ public abstract class IndexedDataMapManager<ID, T> {
     }
 
     /**
+     * Update the index key for a value.
+     * <p>
+     * This method is only applicable for mutable indexes. For immutable indexes, it throws
+     * {@link UnsupportedOperationException}.
+     *
+     * @param value  the value to update
+     * @param index  the index to update
+     * @param newKey the new index key
+     * @throws IllegalArgumentException      if the value is not managed by this manager
+     * @throws IllegalArgumentException      if the index is not registered
+     * @throws UnsupportedOperationException if the index is immutable
+     */
+    public final <K> void update(
+            @NotNull final T value,
+            @NotNull final DataIndex<@NotNull T, @NotNull K> index,
+            @NotNull final K newKey
+    ) {
+        final ID id = primaryKeyExtractor.apply(value);
+        final T managedValue = values.get(id);
+
+        if (managedValue == null) {
+            throw new IllegalArgumentException(
+                    "Value is not managed by this manager: " + value
+            );
+        }
+
+        final Map<Object, Set<ID>> indexMap = this.getIndexMap(index);
+        final K oldKey = index.extract(managedValue);
+
+        if (Objects.equals(oldKey, newKey)) return;
+
+        final Set<ID> oldIds = indexMap.get(oldKey);
+
+        if (oldIds != null) {
+            oldIds.remove(id);
+
+            if (oldIds.isEmpty())
+                indexMap.remove(oldKey);
+        }
+
+        index.update(managedValue, newKey);
+
+        indexMap
+                .computeIfAbsent(newKey, ignored -> new LinkedHashSet<>())
+                .add(id);
+    }
+
+    /**
      * Get a value by its primary key.
      *
      * @param id the primary key
