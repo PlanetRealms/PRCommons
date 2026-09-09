@@ -182,6 +182,26 @@ public abstract class IndexedDataMapManager<ID, T> {
     }
 
     /**
+     * Get multiple values by their primary keys.
+     *
+     * @param ids the primary keys
+     * @return an unmodifiable set of matching values (possibly empty)
+     */
+    @Unmodifiable
+    public final @NotNull Set<@NotNull T> get(@NotNull final Collection<@NotNull ID> ids) {
+        final Set<T> result = new LinkedHashSet<>();
+
+        for (final ID id : ids) {
+            final T value = values.get(id);
+
+            if (value != null)
+                result.add(value);
+        }
+
+        return Collections.unmodifiableSet(result);
+    }
+
+    /**
      * Get all values matching an index key.
      *
      * @param index the index to query
