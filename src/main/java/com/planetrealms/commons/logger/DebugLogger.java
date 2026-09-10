@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
-public final class DebugLogger {
+public class DebugLogger {
     private final @NotNull LogSink sink;
     @Setter
     private volatile @NotNull DebugLevel minLevel = DebugLevel.INFO;
