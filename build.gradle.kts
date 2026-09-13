@@ -47,7 +47,7 @@ publishing {
             from(components["shadow"])
             groupId = group.toString()
             // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
-            artifactId = rootProject.name + "-shadow"
+            artifactId = rootProject.name + "-all"
             version = version.toString()
         }
     }
@@ -58,7 +58,7 @@ tasks {
         enabled = false
     }
     shadowJar {
-        archiveClassifier.set("")
+        archiveClassifier.set("all")
         relocate("dev.morphia", "com.planetrealms.morphia")
         relocate("org.reflections", "com.planetrealms.reflections")
         relocate("org.apache.commons.text", "com.planetrealms.text")
