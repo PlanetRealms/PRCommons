@@ -18,14 +18,7 @@ java {
 }
 
 dependencies {
-    // Fork fixing class loader issues with morphia. Because they used Thread.currentThread().getContextClassLoader() to load classes,
-    // it caused issues in environments with multiple class loaders (like plugin environments).
-    // This fork makes it possible to input a custom class loader, which is used in PR to load morphia classes.
-    // Once this PR gets merged please switch back to the original morphia-core dependency and remove the forked one.
-    // https://github.com/MorphiaOrg/morphia/pull/4159
-    //api("com.github.ThomasWega.morphia:morphia-core:2.5_classloader-d0e18df745-1")
-    implementation("com.github.MorphiaOrg.morphia:morphia-core:pr-4159-classloader-SNAPSHOT")
- //   api("dev.morphia.morphia:morphia-core:2.5.4-SNAPSHOT")
+    implementation("dev.morphia.morphia:morphia-core:2.5.3")
     implementation("org.jetbrains:annotations:26.1.0")
     implementation("org.reflections:reflections:0.10.2")
     implementation("com.google.guava:guava:33.3.1-jre")
