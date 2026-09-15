@@ -24,10 +24,10 @@ dependencies {
     implementation("com.google.guava:guava:33.3.1-jre")
     implementation("org.apache.commons:commons-text:1.15.0")
     implementation("com.google.code.gson:gson:2.13.2")
-    api("net.kyori:adventure-text-minimessage:5.2.0")
-    implementation("net.kyori:adventure-text-serializer-gson:5.2.0")
-    implementation("net.kyori:adventure-text-serializer-plain:5.2.0")
-    implementation("net.kyori:adventure-text-serializer-legacy:5.2.0")
+    api("net.kyori:adventure-text-minimessage:4.26.1")
+    implementation("net.kyori:adventure-text-serializer-gson:4.26.1")
+    implementation("net.kyori:adventure-text-serializer-plain:4.26.1")
+    implementation("net.kyori:adventure-text-serializer-legacy:4.26.1")
 }
 
 group = "com.planetrealms"
