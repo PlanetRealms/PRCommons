@@ -5,13 +5,14 @@ import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
-public final class DebugLogger {
+public class DebugLogger {
     private final @NotNull LogSink sink;
     @Setter
     private volatile @NotNull DebugLevel minLevel = DebugLevel.INFO;
@@ -108,8 +109,20 @@ public final class DebugLogger {
         this.log(DebugLevel.ERROR, source, msg, null);
     }
 
+    public void error(@NotNull Collection<@NotNull DebugSource> sources, @NotNull String msg) {
+        for (DebugSource source : sources) {
+            this.log(DebugLevel.ERROR, source, msg, null);
+        }
+    }
+
     public void error(@NotNull DebugSource source, @NotNull String msg, @Nullable Throwable t) {
         this.log(DebugLevel.ERROR, source, msg, t);
+    }
+
+    public void error(@NotNull Collection<@NotNull DebugSource> sources, @NotNull String msg, @Nullable Throwable t) {
+        for (DebugSource source : sources) {
+            this.log(DebugLevel.ERROR, source, msg, t);
+        }
     }
 
     // Lazy evaluation
