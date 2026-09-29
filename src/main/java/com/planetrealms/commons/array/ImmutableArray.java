@@ -8,19 +8,19 @@ import java.util.Iterator;
 public class ImmutableArray<T> {
     private final @NotNull T[] array;
 
-    private ImmutableArray(@NotNull T[] a){
+    private ImmutableArray(@NotNull T[] a) {
         array = Arrays.copyOf(a, a.length);
     }
 
-    public static <T> ImmutableArray<T> from(@NotNull T[] a){
+    public static <T> ImmutableArray<T> from(@NotNull T[] a) {
         return new ImmutableArray<>(a);
     }
 
-    public T get(int index){
+    public T get(int index) {
         return array[index];
     }
 
-    public @NotNull Iterator<T> iterator(){
+    public @NotNull Iterator<T> iterator() {
         return new Iterator<>() {
             private int currentIndex = 0;
 
@@ -40,4 +40,3 @@ public class ImmutableArray<T> {
         return array.length;
     }
 }
-

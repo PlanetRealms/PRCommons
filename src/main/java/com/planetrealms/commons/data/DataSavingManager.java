@@ -14,8 +14,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Manages data saving operations across multiple modules to prevent thread overwhelming.
- * Uses a queue system to batch process save operations at regular intervals.
+ * Manages data saving operations across multiple modules to prevent thread
+ * overwhelming. Uses a queue system to batch process save operations at regular
+ * intervals.
  */
 @RequiredArgsConstructor
 public class DataSavingManager {
@@ -29,7 +30,8 @@ public class DataSavingManager {
     /**
      * Represents a single save operation with its associated metadata
      */
-    private record SaveOperation(@NotNull String operationId, @NotNull Supplier<Boolean> saveTask) {}
+    private record SaveOperation(@NotNull String operationId, @NotNull Supplier<Boolean> saveTask) {
+    }
 
     public DataSavingManager() {
         this(1, Duration.ofSeconds(3));
@@ -39,7 +41,8 @@ public class DataSavingManager {
      * Starts the saving scheduler
      */
     public void start() {
-        if (isRunning) return;
+        if (isRunning)
+            return;
 
         isRunning = true;
         scheduler.scheduleAtFixedRate(this::processSaveQueue, 0, saveInterval.toMillis(), TimeUnit.MILLISECONDS);
@@ -61,14 +64,18 @@ public class DataSavingManager {
                 scheduler.shutdownNow();
         } catch (InterruptedException e) {
             scheduler.shutdownNow();
-            Thread.currentThread().interrupt();
+            Thread.currentThread()
+                    .interrupt();
         }
     }
 
     /**
      * Queues a save operation
-     * @param operationId The unique identifier for the operation
-     * @param saveTask The save operation to perform
+     *
+     * @param operationId
+     *            The unique identifier for the operation
+     * @param saveTask
+     *            The save operation to perform
      */
     public void queueSave(@NotNull String operationId, @NotNull Supplier<Boolean> saveTask) {
         saveQueue.offer(new SaveOperation(operationId, saveTask));
@@ -82,7 +89,8 @@ public class DataSavingManager {
 
         while (!saveQueue.isEmpty() && processed < batchSize) {
             SaveOperation operation = saveQueue.poll();
-            if (operation == null) break;
+            if (operation == null)
+                break;
 
             try {
                 boolean success = operation.saveTask.get();

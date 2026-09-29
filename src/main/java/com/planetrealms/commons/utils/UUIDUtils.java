@@ -14,14 +14,15 @@ public class UUIDUtils {
     /**
      * Checks if the given String is a valid UUID
      *
-     * @param uuidString UUID String to check
+     * @param uuidString
+     *            UUID String to check
      * @return true if the String is a valid UUID
      */
     public static boolean isValidUUID(@Nullable String uuidString) {
         boolean valid = false;
         try {
             if (uuidString != null) {
-                //noinspection ResultOfMethodCallIgnored
+                // noinspection ResultOfMethodCallIgnored
                 UUID.fromString(uuidString);
                 valid = true;
             }
@@ -33,13 +34,16 @@ public class UUIDUtils {
     /**
      * Converts both undashed and dashed UUIDs to UUID Object
      *
-     * @param uuid UUID String (undashed or dashed)
+     * @param uuid
+     *            UUID String (undashed or dashed)
      * @return new UUID Object
-     * @throws IllegalArgumentException If the String is not valid UUID
+     * @throws IllegalArgumentException
+     *             If the String is not valid UUID
      * @see UUIDUtils#fromTrimmed(String)
      */
     public static UUID formatFromInput(String uuid) throws IllegalArgumentException {
-        if (uuid == null) throw new IllegalArgumentException();
+        if (uuid == null)
+            throw new IllegalArgumentException();
         uuid = uuid.trim();
         return uuid.length() == 32 ? fromTrimmed(uuid.replaceAll("-", "")) : UUID.fromString(uuid);
     }
@@ -47,13 +51,16 @@ public class UUIDUtils {
     /**
      * Convert trimmed (undashed) UUID String to UUID Object
      *
-     * @param trimmedUUID Undashed UUID String
+     * @param trimmedUUID
+     *            Undashed UUID String
      * @return new UUID Object
-     * @throws IllegalArgumentException If String is not valid undashed UUID
+     * @throws IllegalArgumentException
+     *             If String is not valid undashed UUID
      * @see UUIDUtils#formatFromInput(String)
      */
     public static UUID fromTrimmed(String trimmedUUID) throws IllegalArgumentException {
-        if (trimmedUUID == null) throw new IllegalArgumentException();
+        if (trimmedUUID == null)
+            throw new IllegalArgumentException();
         StringBuilder builder = new StringBuilder(trimmedUUID.trim());
         /* Backwards adding to avoid index adjustments */
         try {

@@ -4,10 +4,10 @@ package com.planetrealms.commons.mongo;
 import com.google.common.cache.Cache;
 import com.google.common.collect.Sets;
 import com.mongodb.client.model.Projections;
+import com.planetrealms.commons.data.DataMapManager;
 import dev.morphia.Datastore;
 import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.filters.Filters;
-import com.planetrealms.commons.data.DataMapManager;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bson.Document;
@@ -17,7 +17,15 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.nio.ByteBuffer;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -26,22 +34,26 @@ import java.util.logging.Logger;
 import static com.planetrealms.commons.PRCommons.INSTANCE;
 
 /**
- * A Morphia-backed implementation of DataMapManager that provides efficient storage and retrieval
- * of key-value pairs using Morphia's entity mapping.
+ * A Morphia-backed implementation of DataMapManager that provides efficient
+ * storage and retrieval of key-value pairs using Morphia's entity mapping.
  *
- * <p>This implementation offers:
+ * <p>
+ * This implementation offers:
  * <ul>
- *     <li>Incremental updates: only changed data is persisted</li>
- *     <li>Efficient deletion using Morphia's entity management</li>
- *     <li>Bulk operation support for multiple simultaneous updates</li>
- *     <li>Partial loading for specific keys</li>
- *     <li>Change tracking to minimize database operations</li>
+ * <li>Incremental updates: only changed data is persisted</li>
+ * <li>Efficient deletion using Morphia's entity management</li>
+ * <li>Bulk operation support for multiple simultaneous updates</li>
+ * <li>Partial loading for specific keys</li>
+ * <li>Change tracking to minimize database operations</li>
  * </ul>
  *
- * <p>Entities used must be annotated with Morphia's {@code @Entity}.
+ * <p>
+ * Entities used must be annotated with Morphia's {@code @Entity}.
  *
- * @param <K> The type of map keys
- * @param <V> The entity type, must have @Id field exposed for lookup
+ * @param <K>
+ *            The type of map keys
+ * @param <V>
+ *            The entity type, must have @Id field exposed for lookup
  */
 @RequiredArgsConstructor
 @Getter
@@ -51,7 +63,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     protected final @NotNull Class<V> entityClass;
     protected final @NotNull Function<K, Object> keyToId; // Used to convert map key to Morphia ID
 
-    public MongoDataMapManager(@NotNull Cache<K, V> mapType, @NotNull Datastore datastore, @NotNull Class<V> entityClass, @NotNull Function<K, Object> keyToId) {
+    public MongoDataMapManager(@NotNull Cache<K, V> mapType, @NotNull Datastore datastore,
+            @NotNull Class<V> entityClass, @NotNull Function<K, Object> keyToId) {
         super(mapType.asMap());
         this.datastore = datastore;
         this.entityClass = entityClass;
@@ -78,8 +91,10 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     /**
      * Adds or updates an entry and marks it for saving.
      *
-     * @param key   The key being modified
-     * @param value The new value
+     * @param key
+     *            The key being modified
+     * @param value
+     *            The new value
      * @return true if the entry was added/changed, false otherwise
      */
     @Override
@@ -92,7 +107,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     /**
      * Removes an entry and marks it for deletion.
      *
-     * @param key The key being removed
+     * @param key
+     *            The key being removed
      * @return true if removed, false otherwise
      */
     @Override
@@ -111,13 +127,14 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Creates a new entity instance for the given key.
-     * This method should be overridden by subclasses to provide specific entity creation logic.
+     * Creates a new entity instance for the given key. This method should be
+     * overridden by subclasses to provide specific entity creation logic.
      * <p>
-     * If the method returns null or is not overridden, the manager will not create a new entity if
-     * the key is not found in the cache nor the database.
+     * If the method returns null or is not overridden, the manager will not create
+     * a new entity if the key is not found in the cache nor the database.
      *
-     * @param key The key for which to create a new entity
+     * @param key
+     *            The key for which to create a new entity
      * @return A new instance of V, or null if not applicable
      */
     public @Nullable V createNew(@NotNull K key) {
@@ -125,17 +142,21 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Retrieves an entity by its key, loading it from the database if not found in memory.
-     * If the entity does not exist, a new instance is created using {@link #createNew(Object)}.
+     * Retrieves an entity by its key, loading it from the database if not found in
+     * memory. If the entity does not exist, a new instance is created using
+     * {@link #createNew(Object)}.
      *
-     * @param key   The key to retrieve
-     * @param cache Whether to cache the loaded entity in memory
+     * @param key
+     *            The key to retrieve
+     * @param cache
+     *            Whether to cache the loaded entity in memory
      * @return The entity instance, either loaded or newly created
      * @see #createNew(Object)
      */
     public @Nullable V get(@NotNull K key, boolean cache) {
         // First check if this key has been deleted
-        if (deletedKeys.contains(key)) return null;
+        if (deletedKeys.contains(key))
+            return null;
 
         // Check if we already have this entity in memory
         V value = super.get(key);
@@ -153,7 +174,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
                         this.add(key, value);
 
                     final V finalValue = value;
-                    INSTANCE.getAsyncRunner().runAsync(() -> this.saveValue(finalValue));
+                    INSTANCE.getAsyncRunner()
+                            .runAsync(() -> this.saveValue(finalValue));
                 }
             } else if (cache) {
                 // Add to our in-memory map if loaded from database
@@ -166,10 +188,12 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Retrieves an entity by its key, loading it from the database if not found in memory.
-     * If the entity does not exist, a new instance is created using {@link #createNew(Object)}.
+     * Retrieves an entity by its key, loading it from the database if not found in
+     * memory. If the entity does not exist, a new instance is created using
+     * {@link #createNew(Object)}.
      *
-     * @param key The key to retrieve
+     * @param key
+     *            The key to retrieve
      * @return The entity instance, either loaded or newly created
      * @see #createNew(Object)
      */
@@ -179,23 +203,25 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Schedules periodic saving of the map data.
-     * Implementation should be provided by a concrete subclass.
+     * Schedules periodic saving of the map data. Implementation should be provided
+     * by a concrete subclass.
      *
-     * @param saveAction The action to execute for saving
+     * @param saveAction
+     *            The action to execute for saving
      */
     public abstract void scheduleSaving(final @NotNull Runnable saveAction);
-
 
     /**
      * Saves a single value to the datastore immediately.
      *
-     * @param value The value to save
+     * @param value
+     *            The value to save
      * @return true if save was successful, false otherwise
      */
     public boolean saveValue(@NotNull V value) {
         try {
-            this.getDatastore().save(value);
+            this.getDatastore()
+                    .save(value);
             return true;
         } catch (Exception e) {
             logger.severe("Failed to save value " + value + ": " + e.getMessage());
@@ -204,7 +230,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Performs an incremental save: persists new/modified entities and deletes removed entities.
+     * Performs an incremental save: persists new/modified entities and deletes
+     * removed entities.
      *
      * @return true if operation was successful, false otherwise
      */
@@ -241,7 +268,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      * @return true if load was successful, false otherwise
      */
     public boolean loadAction() {
-        try (MorphiaCursor<V> loaded = datastore.find(entityClass).iterator()) {
+        try (MorphiaCursor<V> loaded = datastore.find(entityClass)
+                .iterator()) {
             final Map<K, V> result = new HashMap<>();
 
             while (loaded.hasNext()) {
@@ -265,7 +293,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     /**
      * Loads entries for specific keys only.
      *
-     * @param keys The set of keys to fetch
+     * @param keys
+     *            The set of keys to fetch
      * @return Map of loaded entities
      */
     public @NotNull Map<K, V> loadPartial(Collection<K> keys) {
@@ -293,7 +322,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      * Override this method or pass in a Function if your key extraction differs.
      * </p>
      *
-     * @param value The entity value
+     * @param value
+     *            The entity value
      * @return The map key
      */
     protected abstract @NotNull K extractKeyFromValue(@NotNull V value);
@@ -301,11 +331,13 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     /**
      * Extracts a specific field from all players in the database.
      * <p>
-     * This creates a map of UUID to the requested field value.
-     * If the key is not UUID, you must override the objectToKey method to convert the ID type to K.
+     * This creates a map of UUID to the requested field value. If the key is not
+     * UUID, you must override the objectToKey method to convert the ID type to K.
      *
-     * @param fieldName The name of the field to extract
-     * @param <T>       The type of the field value
+     * @param fieldName
+     *            The name of the field to extract
+     * @param <T>
+     *            The type of the field value
      * @return A map of player UUIDs to their field values
      */
     @Unmodifiable
@@ -313,8 +345,12 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
         final Map<K, T> result = new HashMap<>();
 
         try {
-            final String collectionName = this.getDatastore().getCollection(entityClass).getNamespace().getCollectionName();
-            final List<Document> documents = this.getDatastore().getDatabase()
+            final String collectionName = this.getDatastore()
+                    .getCollection(entityClass)
+                    .getNamespace()
+                    .getCollectionName();
+            final List<Document> documents = this.getDatastore()
+                    .getDatabase()
                     .getCollection(collectionName)
                     .find()
                     .projection(Projections.include("_id", fieldName))
@@ -324,7 +360,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
                 final Object id = doc.get("_id");
                 final K key = this.objectToKey(id);
 
-                if (key == null) continue; // Skip if key conversion failed
+                if (key == null)
+                    continue; // Skip if key conversion failed
 
                 final T value = doc.get(fieldName, fieldType);
 
@@ -344,7 +381,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      * This method should be overridden if your key type is not UUID.
      * </p>
      *
-     * @param id The ID object from the database
+     * @param id
+     *            The ID object from the database
      * @return The converted key, or null if conversion fails
      */
     @SuppressWarnings("unchecked")
@@ -368,11 +406,11 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     @Override
-    public <X extends Throwable> @NotNull V getOrThrow(@NotNull K key, @NotNull Supplier<@NotNull X> exception) throws X {
+    public <X extends Throwable> @NotNull V getOrThrow(@NotNull K key, @NotNull Supplier<@NotNull X> exception)
+            throws X {
         final V value = this.get(key);
         if (value == null)
             throw exception.get();
         return value;
     }
 }
-

@@ -17,12 +17,15 @@ import java.util.stream.Stream;
 public class FileSaver {
 
     /**
-     * Saves the file with a backup
-     * This operation is atomic, meaning that the file will be saved only if the backup is created successfully
+     * Saves the file with a backup This operation is atomic, meaning that the file
+     * will be saved only if the backup is created successfully
      *
-     * @param file File to save
-     * @param backupCount Number of backups to keep
-     * @throws IOException if an I/O error occurs
+     * @param file
+     *            File to save
+     * @param backupCount
+     *            Number of backups to keep
+     * @throws IOException
+     *             if an I/O error occurs
      */
     public static void saveFileWithBackup(@NotNull File file, int backupCount) throws IOException {
         if (!file.exists()) {
@@ -50,28 +53,35 @@ public class FileSaver {
                 Path oldBackup = parentDir.resolve(baseName + "." + i);
                 Path newBackup = parentDir.resolve(baseName + "." + (i + 1));
                 if (Files.exists(oldBackup)) {
-                    Files.move(oldBackup, newBackup, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                    Files.move(oldBackup, newBackup, StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE);
                 }
             }
 
             // Move the temporary backup to .1
-            Files.move(tempBackupPath, parentDir.resolve(baseName + ".1"), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Files.move(tempBackupPath, parentDir.resolve(baseName + ".1"), StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
 
             // Delete excess backups
             try (Stream<Path> backupFiles = Files.list(parentDir)) {
                 backupFiles
-                        .filter(p -> p.getFileName().toString().matches(baseName + "\\.\\d+"))
+                        .filter(p -> p.getFileName()
+                                .toString()
+                                .matches(baseName + "\\.\\d+"))
                         .sorted(Comparator.comparing((Path p) -> {
-                            String fileName = p.getFileName().toString();
+                            String fileName = p.getFileName()
+                                    .toString();
                             return Integer.parseInt(fileName.substring(fileName.lastIndexOf('.') + 1));
-                        }).reversed())
+                        })
+                                .reversed())
                         .skip(backupCount)
                         .forEach(p -> {
                             try {
                                 Files.delete(p);
                             } catch (IOException e) {
                                 // Log the error but continue with other deletions
-                                PRCommons.INSTANCE.getLogger().log(Level.SEVERE, "Failed to delete backup file: " + p, e);
+                                PRCommons.INSTANCE.getLogger()
+                                        .log(Level.SEVERE, "Failed to delete backup file: " + p, e);
                             }
                         });
             }

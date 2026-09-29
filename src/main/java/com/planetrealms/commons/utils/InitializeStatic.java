@@ -17,7 +17,8 @@ public class InitializeStatic {
     /**
      * Initializes all static fields of the given class and its subclasses
      *
-     * @param clazz Class to initialize
+     * @param clazz
+     *            Class to initialize
      */
     public static @NotNull Set<Object> initializeAll(@NotNull Class<?> clazz) {
         final Set<Object> instances = new HashSet<>();
@@ -33,9 +34,11 @@ public class InitializeStatic {
     }
 
     /**
-     * Initializes all static fields of the given class and invokes its no-args constructor
+     * Initializes all static fields of the given class and invokes its no-args
+     * constructor
      *
-     * @param clazz Class to initialize
+     * @param clazz
+     *            Class to initialize
      * @see #initializeAll(Class)
      */
     @SneakyThrows
@@ -45,7 +48,8 @@ public class InitializeStatic {
 
         // Invoke the no-args constructor
         try {
-            return clazz.getDeclaredConstructor().newInstance();
+            return clazz.getDeclaredConstructor()
+                    .newInstance();
         } catch (NoSuchMethodException e) {
             // If no no-args constructor, return null
             return null;

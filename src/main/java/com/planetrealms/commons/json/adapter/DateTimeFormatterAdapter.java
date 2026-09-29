@@ -11,7 +11,8 @@ import java.time.format.DateTimeFormatter;
 public class DateTimeFormatterAdapter implements JsonDeserializer<DateTimeFormatter> {
 
     @Override
-    public DateTimeFormatter deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext context) throws JsonParseException {
+    public DateTimeFormatter deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext context)
+            throws JsonParseException {
         return DateTimeFormatter.ofPattern(jsonElement.getAsString());
     }
 }

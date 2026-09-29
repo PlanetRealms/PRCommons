@@ -20,12 +20,17 @@ public class PastesDevUtil {
     /**
      * Uploads content to pastes.dev asynchronously.
      *
-     * @param content     The text content to upload.
-     * @param contentType The MIME type (e.g. "text/plain", "text/yaml").
+     * @param content
+     *            The text content to upload.
+     * @param contentType
+     *            The MIME type (e.g. "text/plain", "text/yaml").
      * @return A CompletableFuture resolving to the full paste URL
-     * @implNote Make sure to handle {@link CompletableFuture#exceptionally(Function)} on the returned value to catch any upload errors and log them
+     * @implNote Make sure to handle
+     *           {@link CompletableFuture#exceptionally(Function)} on the returned
+     *           value to catch any upload errors and log them
      */
-    public static @NotNull CompletableFuture<@NotNull String> uploadAsync(@NotNull String content, @NotNull String contentType) {
+    public static @NotNull CompletableFuture<@NotNull String> uploadAsync(@NotNull String content,
+            @NotNull String contentType) {
         final HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(API_URL))
                 .header("Content-Type", contentType)
@@ -53,7 +58,8 @@ public class PastesDevUtil {
     /**
      * Fetches raw content from a pastes.dev URL asynchronously.
      *
-     * @param url The full pastes.dev URL (e.g. https://pastes.dev/abc123).
+     * @param url
+     *            The full pastes.dev URL (e.g. https://pastes.dev/abc123).
      * @return A CompletableFuture resolving to the raw paste content.
      */
     public static @NotNull CompletableFuture<@NotNull String> fetchAsync(String url) {

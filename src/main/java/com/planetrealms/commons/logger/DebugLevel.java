@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor
 public enum DebugLevel {
     TRACE(0), DEBUG(1), INFO(2), WARN(3), ERROR(4);
-    
+
     private final int priority;
 
     public boolean isEnabled(@NotNull DebugLevel minLevel) {
