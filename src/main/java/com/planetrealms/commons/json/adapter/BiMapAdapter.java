@@ -11,6 +11,7 @@ public class BiMapAdapter<K, V> implements JsonSerializer<BiMap<K, V>>, JsonDese
     private final Type keyType;
     private final Type valueType;
 
+    // FIXME use lombok
     public BiMapAdapter(Supplier<BiMap<K, V>> biMapSupplier, Type keyType, Type valueType) {
         this.biMapSupplier = biMapSupplier;
         this.keyType = keyType;
