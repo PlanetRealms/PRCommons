@@ -2,21 +2,16 @@ package com.planetrealms.commons.json.adapter;
 
 import com.google.common.collect.BiMap;
 import com.google.gson.*;
+import lombok.RequiredArgsConstructor;
 
 import java.lang.reflect.Type;
 import java.util.function.Supplier;
 
+@RequiredArgsConstructor
 public class BiMapAdapter<K, V> implements JsonSerializer<BiMap<K, V>>, JsonDeserializer<BiMap<K, V>> {
     private final Supplier<BiMap<K, V>> biMapSupplier;
     private final Type keyType;
     private final Type valueType;
-
-    // FIXME use lombok
-    public BiMapAdapter(Supplier<BiMap<K, V>> biMapSupplier, Type keyType, Type valueType) {
-        this.biMapSupplier = biMapSupplier;
-        this.keyType = keyType;
-        this.valueType = valueType;
-    }
 
     @Override
     public JsonElement serialize(BiMap<K, V> biMap, Type typeOfSrc, JsonSerializationContext context) {
