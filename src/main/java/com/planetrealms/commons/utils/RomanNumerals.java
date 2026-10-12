@@ -35,11 +35,9 @@ public class RomanNumerals {
     /**
      * Converts an Arabic integer into Roman numerals.
      *
-     * @param arabicInteger
-     *            the Arabic integer to convert (must be > 0).
+     * @param arabicInteger the Arabic integer to convert (must be > 0).
      * @return the Roman numeral representation of the integer.
-     * @throws IllegalArgumentException
-     *             if arabicInteger is less than 1.
+     * @throws IllegalArgumentException if arabicInteger is less than 1.
      */
     public static @NotNull String convertIntegerToRomanNumerals(final int arabicInteger) {
         if (arabicInteger > 0)
@@ -59,11 +57,9 @@ public class RomanNumerals {
     /**
      * Converts a Roman numeral string into an Arabic integer.
      *
-     * @param romanNumeralsString
-     *            the Roman numeral string to convert.
+     * @param romanNumeralsString the Roman numeral string to convert.
      * @return the Arabic integer representation of the Roman numeral.
-     * @throws IllegalArgumentException
-     *             if the input string is invalid.
+     * @throws IllegalArgumentException if the input string is invalid.
      */
     public static int convertRomanNumeralsToInteger(@NotNull final String romanNumeralsString) {
         if (romanNumeralsString.isEmpty()) {
@@ -72,8 +68,7 @@ public class RomanNumerals {
 
         int total = 0;
         String lastNumeral = "";
-        final char[] romanNumerals = romanNumeralsString.toUpperCase()
-                .toCharArray();
+        final char[] romanNumerals = romanNumeralsString.toUpperCase().toCharArray();
 
         for (int i = romanNumerals.length - 1; i >= 0; i--) {
             final String numeral = String.valueOf(romanNumerals[i]);
@@ -90,14 +85,14 @@ public class RomanNumerals {
      * Resolves an Arabic value from two adjacent numerals, accounting for
      * subtraction logic.
      *
-     * @param leftNumeral
-     *            the current numeral (left of the previous one).
-     * @param rightNumeral
-     *            the last processed numeral (right of the current one).
+     * @param leftNumeral  the current numeral (left of the previous one).
+     * @param rightNumeral the last processed numeral (right of the current one).
      * @return the Arabic value, negated if necessary.
      */
-    private static int getIntegerValueFromAdjacentNumerals(@NotNull final String leftNumeral,
-            @NotNull final String rightNumeral) {
+    private static int getIntegerValueFromAdjacentNumerals(
+        @NotNull final String leftNumeral,
+        @NotNull final String rightNumeral
+    ) {
         final int leftNumeralValue = NUMBER_BY_NUMERAL.get(leftNumeral);
         final int rightNumeralValue = rightNumeral.isEmpty() ? 0 : NUMBER_BY_NUMERAL.get(rightNumeral);
 

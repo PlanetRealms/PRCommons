@@ -64,18 +64,15 @@ public class DataSavingManager {
                 scheduler.shutdownNow();
         } catch (InterruptedException e) {
             scheduler.shutdownNow();
-            Thread.currentThread()
-                    .interrupt();
+            Thread.currentThread().interrupt();
         }
     }
 
     /**
      * Queues a save operation
      *
-     * @param operationId
-     *            The unique identifier for the operation
-     * @param saveTask
-     *            The save operation to perform
+     * @param operationId The unique identifier for the operation
+     * @param saveTask    The save operation to perform
      */
     public void queueSave(@NotNull String operationId, @NotNull Supplier<Boolean> saveTask) {
         saveQueue.offer(new SaveOperation(operationId, saveTask));

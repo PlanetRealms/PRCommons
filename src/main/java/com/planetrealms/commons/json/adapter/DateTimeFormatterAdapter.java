@@ -12,7 +12,7 @@ public class DateTimeFormatterAdapter implements JsonDeserializer<DateTimeFormat
 
     @Override
     public DateTimeFormatter deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext context)
-            throws JsonParseException {
+        throws JsonParseException {
         return DateTimeFormatter.ofPattern(jsonElement.getAsString());
     }
 }

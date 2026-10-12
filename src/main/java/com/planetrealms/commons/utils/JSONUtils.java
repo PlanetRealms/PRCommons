@@ -31,20 +31,17 @@ public class JSONUtils {
     /**
      * All data will be preserved (colors, events, ...)
      *
-     * @param json
-     *            Json to convert
+     * @param json Json to convert
      * @return Converted JSON to Component
      */
     public static @NotNull Component toComponent(@NotNull JsonObject json) {
-        return GsonComponentSerializer.gson()
-                .deserialize(json.toString());
+        return GsonComponentSerializer.gson().deserialize(json.toString());
     }
 
     /**
      * Converts a JsonArray to a List of Strings.
      *
-     * @param jsonArray
-     *            The JsonArray to convert
+     * @param jsonArray The JsonArray to convert
      * @return A List of Strings containing the elements of the JsonArray
      */
     public static @NotNull List<@NotNull String> jsonArrayToList(@Nullable JsonArray jsonArray) {
@@ -59,8 +56,7 @@ public class JSONUtils {
     /**
      * Converts a List of Strings to a JsonArray.
      *
-     * @param list
-     *            The List of Strings to convert
+     * @param list The List of Strings to convert
      * @return A JsonArray containing the elements of the List
      */
     public static @NotNull JsonArray listToJsonArray(@Nullable List<String> list) {
@@ -75,21 +71,20 @@ public class JSONUtils {
     /**
      * Safely gets a String from a JsonObject.
      *
-     * @param jsonObject
-     *            The JsonObject to get the string from
-     * @param key
-     *            The key of the string in the JsonObject
-     * @param defaultValue
-     *            The default value to return if the key doesn't exist or isn't a
-     *            string
+     * @param jsonObject   The JsonObject to get the string from
+     * @param key          The key of the string in the JsonObject
+     * @param defaultValue The default value to return if the key doesn't exist or isn't a
+     * string
      * @return The string value, or the default value if not found
      */
     @Contract("_, _, !null -> !null")
-    public static @Nullable String getStringOrDefault(@NotNull JsonObject jsonObject, @NotNull String key,
-            @Nullable String defaultValue) {
+    public static @Nullable String getStringOrDefault(
+        @NotNull JsonObject jsonObject,
+        @NotNull String key,
+        @Nullable String defaultValue
+    ) {
         JsonElement element = jsonObject.get(key);
-        if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive()
-                .isString())
+        if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isString())
             return element.getAsString();
         return defaultValue;
     }
@@ -97,21 +92,20 @@ public class JSONUtils {
     /**
      * Safely gets an int from a JsonObject.
      *
-     * @param jsonObject
-     *            The JsonObject to get the int from
-     * @param key
-     *            The key of the int in the JsonObject
-     * @param defaultValue
-     *            The default value to return if the key doesn't exist or isn't an
-     *            int
+     * @param jsonObject   The JsonObject to get the int from
+     * @param key          The key of the int in the JsonObject
+     * @param defaultValue The default value to return if the key doesn't exist or isn't an
+     * int
      * @return The int value, or the default value if not found
      */
     @Contract("_, _, !null -> !null")
-    public static @Nullable Integer getIntOrDefault(@NotNull JsonObject jsonObject, @NotNull String key,
-            @Nullable Integer defaultValue) {
+    public static @Nullable Integer getIntOrDefault(
+        @NotNull JsonObject jsonObject,
+        @NotNull String key,
+        @Nullable Integer defaultValue
+    ) {
         JsonElement element = jsonObject.get(key);
-        if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive()
-                .isNumber())
+        if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber())
             return element.getAsInt();
         return defaultValue;
     }
@@ -119,35 +113,37 @@ public class JSONUtils {
     /**
      * Safely gets a boolean from a JsonObject.
      *
-     * @param jsonObject
-     *            The JsonObject to get the boolean from
-     * @param key
-     *            The key of the boolean in the JsonObject
-     * @param defaultValue
-     *            The default value to return if the key doesn't exist or isn't a
-     *            boolean
+     * @param jsonObject   The JsonObject to get the boolean from
+     * @param key          The key of the boolean in the JsonObject
+     * @param defaultValue The default value to return if the key doesn't exist or isn't a
+     * boolean
      * @return The boolean value, or the default value if not found
      */
     @Contract("_, _, !null -> !null")
-    public static @Nullable Boolean getBooleanOrDefault(@NotNull JsonObject jsonObject, @NotNull String key,
-            @Nullable Boolean defaultValue) {
+    public static @Nullable Boolean getBooleanOrDefault(
+        @NotNull JsonObject jsonObject,
+        @NotNull String key,
+        @Nullable Boolean defaultValue
+    ) {
         JsonElement element = jsonObject.get(key);
-        if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive()
-                .isBoolean())
+        if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean())
             return element.getAsBoolean();
         return defaultValue;
     }
 
-    public static List<String> mergeDefaultsFromResource(@NotNull Gson gson, @NotNull File file,
-            @NotNull InputStream defaultResourceStream) throws IOException {
-        final JsonObject defaultJson = JsonParser.parseReader(new InputStreamReader(defaultResourceStream))
-                .getAsJsonObject();
+    public static List<String> mergeDefaultsFromResource(
+        @NotNull Gson gson,
+        @NotNull File file,
+        @NotNull InputStream defaultResourceStream
+    ) throws IOException {
+        final JsonObject defaultJson = JsonParser.parseReader(
+            new InputStreamReader(defaultResourceStream)
+        ).getAsJsonObject();
 
         JsonObject existingJson;
         if (file.exists()) {
             try (FileReader reader = new FileReader(file)) {
-                existingJson = JsonParser.parseReader(reader)
-                        .getAsJsonObject();
+                existingJson = JsonParser.parseReader(reader).getAsJsonObject();
             }
         } else
             existingJson = new JsonObject();
@@ -156,25 +152,28 @@ public class JSONUtils {
         mergeJsonObjects(existingJson, defaultJson, "", addedKeys);
 
         final Gson prettyGson = gson.newBuilder()
-                .setPrettyPrinting()
-                .create();
+            .setPrettyPrinting()
+            .create();
         try (FileWriter writer = new FileWriter(file)) {
             prettyGson.toJson(existingJson, writer);
         }
         return addedKeys;
     }
 
-    public static void mergeJsonObjects(@NotNull JsonObject target, @NotNull JsonObject defaults, @NotNull String path,
-            @NotNull List<String> addedKeys) {
+    public static void mergeJsonObjects(
+        @NotNull JsonObject target,
+        @NotNull JsonObject defaults,
+        @NotNull String path,
+        @NotNull List<String> addedKeys
+    ) {
         for (String key : defaults.keySet()) {
             final String fullPath = path.isEmpty() ? key : path + "." + key;
             if (!target.has(key)) {
                 target.add(key, defaults.get(key));
                 addedKeys.add(fullPath);
-            } else if (defaults.get(key)
-                    .isJsonObject()
-                    && target.get(key)
-                            .isJsonObject()) {
+            } else if (defaults.get(key).isJsonObject()
+                && target.get(key).isJsonObject()
+            ) {
                 mergeJsonObjects(target.getAsJsonObject(key), defaults.getAsJsonObject(key), fullPath, addedKeys);
             }
         }

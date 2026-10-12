@@ -25,10 +25,8 @@ import java.util.stream.Stream;
  * A data map manager with saving capabilities. This class provides methods to
  * save and load a map to a file.
  *
- * @param <K>
- *            The key type of the map.
- * @param <V>
- *            The value type of the map.
+ * @param <K> The key type of the map.
+ * @param <V> The value type of the map.
  */
 @RequiredArgsConstructor
 @Getter
@@ -52,6 +50,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
 
     /**
      * Schedules the saving of the map. Can look something like this:
+     * <p>
      *
      * <pre>{@code
      * taskScheduler.schedule(Tasks.timerAsync(PRToolkit.INSTANCE, 20 * 300, 20 * 300, saveAction));
@@ -59,8 +58,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      * <p>
      * It's important that the tasks in scheduled using the plugin's task scheduler.
      *
-     * @param saveAction
-     *            The action to save the map.
+     * @param saveAction The action to save the map.
      */
     public void scheduleSaving(final @NotNull Runnable saveAction) {
 
@@ -82,7 +80,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      *
      * @return true if the save was successful.
      * @implNote This method assumes that the value type can be serialized to JSON.
-     *           Can be overridden to provide custom saving behavior.
+     * Can be overridden to provide custom saving behavior.
      * @see #saveAction(K)
      */
     public boolean saveAction() {
@@ -90,17 +88,16 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
         if (!folder.exists())
             folder.mkdirs();
 
-        for (Map.Entry<K, V> entry : this.getMap()
-                .entrySet()) {
+        for (Map.Entry<K, V> entry : this.getMap().entrySet()) {
             final K key = entry.getKey();
             final V value = entry.getValue();
             final File file = this.nameToFileMap.getOrDefault(
-                    key,
-                    new File(folder, this.getKeyToFileName(key) + ".json"));
+                key,
+                new File(folder, this.getKeyToFileName(key) + ".json")
+            );
 
             try (FileWriter writer = new FileWriter(file)) {
-                this.getGson()
-                        .toJson(this.getSaveObject(value), writer);
+                this.getGson().toJson(this.getSaveObject(value), writer);
             } catch (IOException e) {
                 this.logger.log(Level.SEVERE, "Failed to save " + file.getPath(), e);
                 return false;
@@ -114,11 +111,10 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      * Saves the map to the appropriate files. Should return true if the save was
      * successful.
      *
-     * @param key
-     *            The key to save.
+     * @param key The key to save.
      * @return true if the save was successful.
      * @implNote This method assumes that the value type can be serialized to JSON.
-     *           Can be overridden to provide custom saving behavior.
+     * Can be overridden to provide custom saving behavior.
      */
     public boolean saveAction(@NotNull K key) {
         final File folder = this.getFile();
@@ -126,14 +122,13 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
             folder.mkdirs();
 
         final File file = this.nameToFileMap.getOrDefault(
-                key,
-                new File(folder, this.getKeyToFileName(key) + ".json"));
+            key,
+            new File(folder, this.getKeyToFileName(key) + ".json")
+        );
 
         try (FileWriter writer = new FileWriter(file)) {
-            final V value = this.getMap()
-                    .get(key);
-            this.getGson()
-                    .toJson(this.getSaveObject(value), writer);
+            final V value = this.getMap().get(key);
+            this.getGson().toJson(this.getSaveObject(value), writer);
         } catch (IOException e) {
             this.logger.log(Level.SEVERE, "Failed to save " + file.getPath(), e);
             return false;
@@ -148,50 +143,50 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      * exist, it should be created.
      *
      * @return true if the directory does not exist or the files were loaded
-     *         successfully.
+     * successfully.
      * @implNote This method assumes that the value type can be deserialized from
-     *           JSON. Can be overridden to provide custom loading behavior.
+     * JSON. Can be overridden to provide custom loading behavior.
      */
     public boolean loadFilesAction() {
         final File folder = this.getFile();
         if (!folder.exists() || this.isForceDefaults()) {
             folder.mkdirs();
-            defaultFiles.forEach(fileName -> fileLoader.loadSingleFile(new File(folder, fileName)));
+            defaultFiles.forEach(fileName ->
+                fileLoader.loadSingleFile(new File(folder, fileName))
+            );
         }
 
         // only json files
         try (Stream<Path> stream = Files.walk(folder.toPath())) {
-            stream.filter(path -> path.getFileName()
-                    .toString()
-                    .endsWith(".json"))
-                    .map(Path::toFile)
-                    .filter(file -> !file.isDirectory()) // secondary check to make sure it's not a directory
-                    .forEach(file -> {
-                        try {
-                            final K name = this.getFileNameToKey(file.getName()
-                                    .replace(".json", ""));
-                            if (this.has(name)) {
-                                this.logger.log(Level.SEVERE,
-                                        "Duplicate file name found. The following path will not get loaded: "
-                                                + file.getPath());
-                                return;
-                            }
-
-                            try (FileReader reader = new FileReader(file)) {
-                                final Type type = this.getTypeFromFileName(file.getName());
-                                final V value = this.getGson()
-                                        .fromJson(reader, type);
-
-                                if (value == null)
-                                    return;
-
-                                this.add(name, value);
-                                this.nameToFileMap.put(name, file);
-                            }
-                        } catch (Exception e) {
-                            this.logger.log(Level.SEVERE, "Failed to load " + file.getPath(), e);
+            stream
+                .filter(path -> path.getFileName().toString().endsWith(".json")).map(Path::toFile).filter(
+                file -> !file.isDirectory()
+            ) // secondary check to make sure it's not a directory
+                .forEach(file -> {
+                    try {
+                        final K name = this.getFileNameToKey(file.getName().replace(".json", ""));
+                        if (this.has(name)) {
+                            this.logger.log(Level.SEVERE,
+                                "Duplicate file name found. The following path will not get loaded: "
+                                    + file.getPath()
+                            );
+                            return;
                         }
-                    });
+
+                        try (FileReader reader = new FileReader(file)) {
+                            final Type type = this.getTypeFromFileName(file.getName());
+                            final V value = this.getGson().fromJson(reader, type);
+
+                            if (value == null)
+                                return;
+
+                            this.add(name, value);
+                            this.nameToFileMap.put(name, file);
+                        }
+                    } catch (Exception e) {
+                        this.logger.log(Level.SEVERE, "Failed to load " + file.getPath(), e);
+                    }
+                });
         } catch (IOException e) {
             this.logger.log(Level.SEVERE, "Failed to load file paths", e);
         }
@@ -201,7 +196,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
 
     /**
      * @return The object to save in {@link #saveAction()}. Should be the same as
-     *         the map type provided in the constructor.
+     * the map type provided in the constructor.
      * @implNote By default, this method returns the map.
      */
     public @NotNull Object getSaveObject(V value) {
@@ -212,8 +207,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      * Converts a file name to a key. By default, this method assumes that the key
      * is a string.
      *
-     * @param fileName
-     *            The file name to convert.
+     * @param fileName The file name to convert.
      * @return The key corresponding to the file name.
      */
     public @NotNull K getFileNameToKey(@NotNull String fileName) {
@@ -224,8 +218,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      * Converts a key to a file name. By default, this method assumes that the key
      * is a string.
      *
-     * @param key
-     *            The key to convert.
+     * @param key The key to convert.
      * @return The file name corresponding to the key.
      */
     public @NotNull String getKeyToFileName(@NotNull K key) {
@@ -235,8 +228,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
     /**
      * Get the type of the file.
      *
-     * @param key
-     *            String key
+     * @param key String key
      * @return Type of the file
      */
     public abstract @NotNull Type getTypeFromFileName(@NotNull String key);

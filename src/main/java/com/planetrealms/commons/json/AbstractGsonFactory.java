@@ -27,11 +27,10 @@ public abstract class AbstractGsonFactory {
      */
     @ForOverride
     public @NotNull GsonBuilder newBuilder() {
-        return new GsonBuilder()
-                .serializeNulls()
-                .enableComplexMapKeySerialization()
-                .registerTypeHierarchyAdapter(Component.class, new ComponentAdapter())
-                .registerTypeAdapter(DateTimeFormatter.class, new DateTimeFormatterAdapter())
-                .registerTypeHierarchyAdapter(Key.class, new AdventureKeyAdapter());
+        return new GsonBuilder().serializeNulls()
+            .enableComplexMapKeySerialization()
+            .registerTypeHierarchyAdapter(Component.class, new ComponentAdapter())
+            .registerTypeAdapter(DateTimeFormatter.class, new DateTimeFormatterAdapter())
+            .registerTypeHierarchyAdapter(Key.class, new AdventureKeyAdapter());
     }
 }

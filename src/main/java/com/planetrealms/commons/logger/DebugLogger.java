@@ -36,15 +36,23 @@ public class DebugLogger {
         sourceLevels.clear();
     }
 
-    private void log(@NotNull DebugLevel level, @NotNull DebugSource source, @NotNull String msg,
-            @Nullable Throwable t) {
+    private void log(
+        @NotNull DebugLevel level,
+        @NotNull DebugSource source,
+        @NotNull String msg,
+        @Nullable Throwable t
+    ) {
         if (!this.isSourceEnabled(source, level))
             return;
 
         final String caller = detectCallerSource();
         final String formatted = String.format(
-                "%s/%s:%s:%s",
-                pluginName, level.name(), source.name(), caller);
+            "%s/%s:%s:%s",
+            pluginName,
+            level.name(),
+            source.name(),
+            caller
+        );
 
         sink.log(level, source.name(), formatted + ": " + msg, t);
     }
@@ -54,8 +62,7 @@ public class DebugLogger {
      */
     private static @Nullable String detectCallerSource() {
         try {
-            final StackTraceElement[] stack = Thread.currentThread()
-                    .getStackTrace();
+            final StackTraceElement[] stack = Thread.currentThread().getStackTrace();
             for (int i = 4; i < stack.length; i++) {
                 final StackTraceElement element = stack[i];
                 final String className = element.getClassName();
@@ -73,10 +80,10 @@ public class DebugLogger {
 
     private static boolean isValidCaller(@NotNull String className, @NotNull String methodName) {
         return !className.startsWith("java.") &&
-                !className.startsWith("sun.") &&
-                !className.contains("$Lambda$") &&
-                !methodName.equals("lambda$") &&
-                !methodName.startsWith("access$");
+            !className.startsWith("sun.") &&
+            !className.contains("$Lambda$") &&
+            !methodName.equals("lambda$") &&
+            !methodName.startsWith("access$");
     }
 
     private static @NotNull String shortClassName(@NotNull String fullClassName) {
@@ -87,8 +94,8 @@ public class DebugLogger {
         final int lastDot = fullClassName.lastIndexOf('.');
 
         return lastDot > 0
-                ? fullClassName.substring(lastDot + 1)
-                : fullClassName;
+            ? fullClassName.substring(lastDot + 1)
+            : fullClassName;
     }
 
     public void trace(@NotNull DebugSource source, @NotNull String msg) {
@@ -134,11 +141,9 @@ public class DebugLogger {
     }
 
     public @NotNull String getActiveSources() {
-        return sourceLevels.entrySet()
-                .stream()
-                .map(e -> e.getKey() + "=" + e.getValue()
-                        .name())
-                .sorted()
-                .collect(Collectors.joining(", "));
+        return sourceLevels.entrySet().stream()
+            .map(e -> e.getKey() + "=" + e.getValue().name())
+            .sorted()
+            .collect(Collectors.joining(", "));
     }
 }

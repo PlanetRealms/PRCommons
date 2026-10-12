@@ -10,8 +10,7 @@ import java.util.List;
 /**
  * A simple manager to ease the use of data sets.
  *
- * @param <T>
- *            The type of data.
+ * @param <T> The type of data.
  */
 public abstract class DataManager<T> {
     private final List<T> dataSet;
@@ -46,10 +45,9 @@ public abstract class DataManager<T> {
     /**
      * Add multiple data to the set.
      *
-     * @param data
-     *            The data to add.
+     * @param data The data to add.
      * @return A list of duplicates (if disabled otherwise empty) that were not
-     *         added.
+     * added.
      */
     public @NotNull Collection<T> addAll(@NotNull Collection<T> data) {
         List<T> duplicates = new ArrayList<>();
@@ -69,8 +67,8 @@ public abstract class DataManager<T> {
 
     public @Nullable T get(int index) {
         return (dataSet.size() > index && index >= 0)
-                ? dataSet.get(index)
-                : null;
+            ? dataSet.get(index)
+            : null;
     }
 
     public boolean has(@NotNull T data) {

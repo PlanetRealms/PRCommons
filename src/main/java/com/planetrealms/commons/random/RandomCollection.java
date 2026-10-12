@@ -23,8 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * external synchronization.
  * </p>
  *
- * @param <E>
- *            type of elements stored in the collection
+ * @param <E> type of elements stored in the collection
  */
 public class RandomCollection<E> {
     /**
@@ -43,10 +42,8 @@ public class RandomCollection<E> {
      * the collection remains unchanged.
      * </p>
      *
-     * @param weight
-     *            positive weight for the element; ignored if {@code <= 0}
-     * @param result
-     *            element to add (may be {@code null})
+     * @param weight positive weight for the element; ignored if {@code <= 0}
+     * @param result element to add (may be {@code null})
      * @return this collection instance for method chaining
      */
     public @NotNull RandomCollection<E> add(double weight, E result) {
@@ -73,15 +70,13 @@ public class RandomCollection<E> {
      * </p>
      *
      * @return a randomly selected element (may be {@code null} if a {@code null}
-     *         value was stored)
-     * @throws IllegalStateException
-     *             if the collection contains no entries
+     * value was stored)
+     * @throws IllegalStateException if the collection contains no entries
      */
     public @Nullable E next() {
         if (map.isEmpty())
             throw new IllegalStateException("RandomCollection is empty");
-        final double value = ThreadLocalRandom.current()
-                .nextDouble() * total;
+        final double value = ThreadLocalRandom.current().nextDouble() * total;
         Map.Entry<Double, E> entry = map.higherEntry(value);
         // defensive fallback (shouldn't be necessary if value < total)
         if (entry == null)

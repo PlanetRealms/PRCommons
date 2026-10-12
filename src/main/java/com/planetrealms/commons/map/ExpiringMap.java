@@ -25,7 +25,9 @@ public class ExpiringMap<K, V> {
     private void cleanup() {
         final long now = System.currentTimeMillis();
         this.map.values()
-                .removeIf(value -> value.expiryTime < now);
+            .removeIf(value ->
+                value.expiryTime < now
+            );
     }
 
     public void add(@NotNull K key, @NotNull V value, long timeToLive) {

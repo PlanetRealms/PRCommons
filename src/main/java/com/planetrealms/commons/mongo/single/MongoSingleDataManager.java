@@ -28,8 +28,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
     /**
      * Sets the entity to the manager, but does NOT save it to database.
      *
-     * @param dataToSet
-     *            The entity to set
+     * @param dataToSet The entity to set
      */
     public void set(@Nullable T dataToSet) {
         this.dataReference.set(dataToSet);
@@ -38,8 +37,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
     /**
      * Sets the entity to the manager and saves it to the database.
      *
-     * @param dataToSet
-     *            The entity to set
+     * @param dataToSet The entity to set
      */
     public void setAndSave(@Nullable T dataToSet) {
         if (dataToSet != null)
@@ -67,8 +65,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
     /**
      * Create a value if it doesn't exist in the database.
      *
-     * @param dataToCreate
-     *            Data to create
+     * @param dataToCreate Data to create
      * @return Whether the operation was successful or not.
      */
     public boolean createIfNotExists(@NotNull T dataToCreate) {
@@ -89,8 +86,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
      */
     public boolean delete() {
         this.dataReference.set(null);
-        return this.datastore.find(this.entityClass)
-                .findAndDelete() != null;
+        return this.datastore.find(this.entityClass).findAndDelete() != null;
     }
 
     /**
@@ -101,8 +97,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
     public boolean loadAction() {
         this.dataReference.set(null);
 
-        final T data = this.datastore.find(this.entityClass)
-                .first();
+        final T data = this.datastore.find(this.entityClass).first();
         if (data == null)
             return false; // data not found
 

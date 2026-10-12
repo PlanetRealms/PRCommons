@@ -42,7 +42,7 @@ public class BiMapAdapter<K, V> implements JsonSerializer<BiMap<K, V>>, JsonDese
 
     @Override
     public BiMap<K, V> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
-            throws JsonParseException {
+        throws JsonParseException {
         BiMap<K, V> biMap = biMapSupplier.get();
 
         JsonObject jsonObject = json.getAsJsonObject();

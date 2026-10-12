@@ -1,6 +1,7 @@
 package com.planetrealms.commons.mongo.codec;
 
 import com.google.common.collect.BiMap;
+import lombok.RequiredArgsConstructor;
 import org.bson.BsonReader;
 import org.bson.BsonType;
 import org.bson.BsonWriter;
@@ -11,19 +12,12 @@ import org.bson.codecs.configuration.CodecRegistry;
 
 import java.util.function.Supplier;
 
+@RequiredArgsConstructor
 public class BiMapCodec<K, V> implements Codec<BiMap<K, V>> {
     private final CodecRegistry registry;
     private final Class<K> keyClass;
     private final Class<V> valueClass;
     private final Supplier<BiMap<K, V>> biMapSupplier;
-
-    public BiMapCodec(CodecRegistry registry, Class<K> keyClass, Class<V> valueClass,
-            Supplier<BiMap<K, V>> biMapSupplier) {
-        this.registry = registry;
-        this.keyClass = keyClass;
-        this.valueClass = valueClass;
-        this.biMapSupplier = biMapSupplier;
-    }
 
     @Override
     public void encode(final BsonWriter writer, final BiMap<K, V> biMap, final EncoderContext encoderContext) {

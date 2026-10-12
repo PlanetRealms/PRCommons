@@ -26,9 +26,8 @@ import java.util.logging.Logger;
  * synchronization. It handles automatic object-document mapping for any class
  * annotated with Morphia's {@code @Entity}.
  *
- * @param <T>
- *            The type of entity being managed, must be annotated with Morphia's
- *            {@code @Entity}
+ * @param <T> The type of entity being managed, must be annotated with Morphia's
+ * {@code @Entity}
  */
 @Getter
 @RequiredArgsConstructor
@@ -55,8 +54,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
     /**
      * Adds an entity to the manager and marks it for saving.
      *
-     * @param data
-     *            The entity to add
+     * @param data The entity to add
      * @return true if the entity was added, false if it was already present
      */
     @Override
@@ -73,8 +71,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      * Adds an entity to the manager without marking it for saving. Useful for cases
      * where we just want to cache an entity without saving it to the database.
      *
-     * @param data
-     *            The entity to add to cache
+     * @param data The entity to add to cache
      * @return true if the entity was added, false if it was already present
      */
     public boolean addToCache(@NotNull T data) {
@@ -84,8 +81,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
     /**
      * Removes an entity from the manager and marks it for deletion.
      *
-     * @param data
-     *            The entity to remove
+     * @param data The entity to remove
      * @return true if the entity was removed, false if it wasn't present
      */
     @Override
@@ -103,8 +99,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      * for cases where we just want to uncache an entity without deleting it from
      * the database.
      *
-     * @param data
-     *            The entity to remove from cache
+     * @param data The entity to remove from cache
      * @return true if the entity was removed, false if it wasn't present
      */
     public boolean removeFromCache(@NotNull T data) {
@@ -124,8 +119,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      * Adds all the values of the collection into the manager and marks them for
      * saving.
      *
-     * @param data
-     *            Collection of data to add
+     * @param data Collection of data to add
      * @return Duplicate values
      */
     @Override
@@ -144,8 +138,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      * Schedules periodic saving of the entities. Implementation should be provided
      * by concrete classes.
      *
-     * @param saveAction
-     *            The action to execute for saving
+     * @param saveAction The action to execute for saving
      */
     public abstract void scheduleSaving(final @NotNull Runnable saveAction);
 
@@ -170,8 +163,11 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
             removedValues.clear();
             return true;
         } catch (Exception e) {
-            logger.log(Level.SEVERE,
-                    "Failed to save data to MongoDB for " + entityClass.getSimpleName(), e);
+            logger.log(
+                Level.SEVERE,
+                "Failed to save data to MongoDB for " + entityClass.getSimpleName(),
+                e
+            );
             return false;
         }
     }
@@ -183,8 +179,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      * @return true if the load operation was successful
      */
     public boolean loadAction() {
-        try (MorphiaCursor<T> cursor = datastore.find(entityClass)
-                .iterator()) {
+        try (MorphiaCursor<T> cursor = datastore.find(entityClass).iterator()) {
             final List<T> loaded = cursor.toList();
             this.set(loaded);
 
@@ -193,8 +188,11 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
             removedValues.clear();
             return true;
         } catch (Exception e) {
-            logger.log(Level.SEVERE,
-                    "Failed to load data from MongoDB for " + entityClass.getSimpleName(), e);
+            logger.log(
+                Level.SEVERE,
+                "Failed to load data from MongoDB for " + entityClass.getSimpleName(),
+                e
+            );
             return false;
         }
     }

@@ -8,9 +8,9 @@ public class EnumUtils {
 
     public static @NotNull String getFancyName(@NotNull Enum<?> enumName) {
         final String[] words = enumName.name()
-                .toLowerCase()
-                .replace("_", " ")
-                .split(" ");
+            .toLowerCase()
+            .replace("_", " ")
+            .split(" ");
         final StringBuilder sb = new StringBuilder();
         for (String word : words) {
             if (!word.isEmpty()) {
@@ -21,7 +21,6 @@ public class EnumUtils {
                 sb.append(' ');
             }
         }
-        return sb.toString()
-                .trim();
+        return sb.toString().trim();
     }
 }

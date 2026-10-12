@@ -20,8 +20,7 @@ import java.util.logging.Logger;
  * A data manager with saving capabilities. This class provides methods to save
  * and load a list to a file.
  *
- * @param <V>
- *            The value type of the list.
+ * @param <V> The value type of the list.
  */
 @RequiredArgsConstructor
 @Getter
@@ -43,6 +42,7 @@ public abstract class SavingDataManager<V> extends DataManager<V> {
 
     /**
      * Schedules the saving of the list. Can look something like this:
+     * <p>
      *
      * <pre>{@code
      * taskScheduler.schedule(Tasks.timerAsync(PRToolkit.INSTANCE, 20 * 300, 20 * 300, saveAction));
@@ -50,8 +50,7 @@ public abstract class SavingDataManager<V> extends DataManager<V> {
      * <p>
      * It's important that the tasks in scheduled using the plugin's task scheduler.
      *
-     * @param saveAction
-     *            The action to save the list
+     * @param saveAction The action to save the list
      */
     public void scheduleSaving(final @NotNull Runnable saveAction) {
 
@@ -61,9 +60,8 @@ public abstract class SavingDataManager<V> extends DataManager<V> {
      * Reloads the list from the file. This method clears the list before loading
      * it.
      *
-     * @param createDefault
-     *            Whether to create a default file from resources if the file does
-     *            not exist.
+     * @param createDefault Whether to create a default file from resources if the file does
+     * not exist.
      * @see #loadAction(boolean)
      */
     public void reload(boolean createDefault) {
@@ -80,8 +78,7 @@ public abstract class SavingDataManager<V> extends DataManager<V> {
      */
     public boolean saveAction() {
         if (!file.exists())
-            file.getParentFile()
-                    .mkdirs();
+            file.getParentFile().mkdirs();
 
         try (final FileWriter writer = new FileWriter(file)) {
             gson.toJson(this.getSaveObject(), listType, writer);
@@ -96,9 +93,8 @@ public abstract class SavingDataManager<V> extends DataManager<V> {
      * Loads the list from the file. If the file does not exist, this method should
      * return true.
      *
-     * @param createDefault
-     *            Whether to create a default file from resources if the file does
-     *            not exist.
+     * @param createDefault Whether to create a default file from resources if the file does
+     * not exist.
      * @return true if the file does not exist or the map was loaded successfully.
      * @implNote Can be overridden to provide custom loading behavior.
      */
@@ -123,7 +119,7 @@ public abstract class SavingDataManager<V> extends DataManager<V> {
 
     /**
      * @return The object to save in {@link #saveAction()}. Should be the same as
-     *         the list type provided in the constructor.
+     * the list type provided in the constructor.
      * @implNote By default, this method returns the list.
      */
     public @NotNull Object getSaveObject() {
@@ -134,8 +130,7 @@ public abstract class SavingDataManager<V> extends DataManager<V> {
      * Sets the list from the object loaded from the file. Should be the same as the
      * list type provided in the constructor.
      *
-     * @param object
-     *            The object to load the map from.
+     * @param object The object to load the map from.
      * @implNote By default, this method casts the object to a list and lists it.
      */
     public void loadSetAction(@NotNull Object object) {

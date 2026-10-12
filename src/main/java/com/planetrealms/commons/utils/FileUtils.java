@@ -16,14 +16,11 @@ public class FileUtils {
     /**
      * Creates a backup file of the given file
      *
-     * @param file
-     *            File to create a backup of
+     * @param file File to create a backup of
      */
     public static void createBackupFile(@NotNull File file) {
-        if (!file.getParentFile()
-                .exists())
-            file.getParentFile()
-                    .mkdirs();
+        if (!file.getParentFile().exists())
+            file.getParentFile().mkdirs();
 
         // Create backup of old file
         File backupFile = new File(file.getAbsolutePath() + ".bak");
@@ -31,8 +28,11 @@ public class FileUtils {
             try {
                 Files.copy(file.toPath(), backupFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e) {
-                PRCommons.INSTANCE.getLogger()
-                        .log(Level.SEVERE, "Failed to create backup file of " + file.getPath(), e);
+                PRCommons.INSTANCE.getLogger().log(
+                    Level.SEVERE,
+                    "Failed to create backup file of " + file.getPath(),
+                    e
+                );
             }
         }
     }

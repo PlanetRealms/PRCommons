@@ -32,8 +32,7 @@ public class FileLoader {
     public @NotNull Map<String, File> loadFile(@NotNull String... filePaths) {
         Map<String, File> files = new HashMap<>();
         for (String filePath : filePaths) {
-            Path configPath = dataFolder.toPath()
-                    .resolve(filePath);
+            Path configPath = dataFolder.toPath().resolve(filePath);
             if (!Files.exists(configPath))
                 saveResource(filePath, false);
             files.put(filePath, configPath.toFile());
@@ -47,16 +46,14 @@ public class FileLoader {
     }
 
     public @NotNull File loadSingleFile(@NotNull File file) {
-        String relativePath = dataFolder.toPath()
-                .relativize(file.toPath())
-                .toString();
+        String relativePath = dataFolder.toPath().relativize(file.toPath()).toString();
         return loadFile(relativePath).get(relativePath);
     }
 
     public @NotNull Map<String, File> loadFile(@NotNull String dir, @NotNull String[] filePaths) {
         String[] paths = Arrays.stream(filePaths)
-                .map(path -> dir + File.separator + path)
-                .toArray(String[]::new);
+            .map(path -> dir + File.separator + path)
+            .toArray(String[]::new);
         return loadFile(paths);
     }
 
@@ -81,7 +78,8 @@ public class FileLoader {
         InputStream in = getResource(resourcePath);
         if (in == null)
             throw new IllegalArgumentException(
-                    "The embedded resource '" + resourcePath + "' cannot be found in " + dataFolder);
+                "The embedded resource '" + resourcePath + "' cannot be found in " + dataFolder
+            );
 
         File outFile = new File(dataFolder, resourcePath);
         int lastIndex = resourcePath.lastIndexOf('/');
@@ -102,7 +100,8 @@ public class FileLoader {
                 in.close();
             } else {
                 logger.log(Level.WARNING,
-                        "Could not save " + outFile.getName() + " to " + outFile + " because it already exists.");
+                    "Could not save " + outFile.getName() + " to " + outFile + " because it already exists."
+                );
             }
         } catch (IOException ex) {
             logger.log(Level.SEVERE, "Could not save " + outFile.getName() + " to " + outFile, ex);

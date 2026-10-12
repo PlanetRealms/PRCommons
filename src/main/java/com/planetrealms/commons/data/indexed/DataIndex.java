@@ -17,10 +17,8 @@ import java.util.function.Function;
  * optional updater function. Indexes can be immutable (read-only) or mutable
  * (updatable).
  *
- * @param <T>
- *            the type of the indexed value
- * @param <K>
- *            the type of the index key
+ * @param <T> the type of the indexed value
+ * @param <K> the type of the index key
  */
 @Getter
 @ToString
@@ -54,28 +52,27 @@ public final class DataIndex<T, K> {
      * Attempting to update this index via {@link #update(Object, Object)} will
      * throw {@link UnsupportedOperationException}.
      *
-     * @param name
-     *            a human-readable name for debugging and error messages
-     * @param extractor
-     *            a function that extracts the index key from a value
-     * @param <T>
-     *            the type of the indexed value
-     * @param <K>
-     *            the type of the index key
+     * @param name      a human-readable name for debugging and error messages
+     * @param extractor a function that extracts the index key from a value
+     * @param <T>       the type of the indexed value
+     * @param <K>       the type of the index key
      * @return a new immutable index definition
      */
     public static <T, K> @NotNull DataIndex<T, K> ofImmutable(
-            @NotNull final String name,
-            @NotNull final Class<T> dataType,
-            @NotNull final Function<T, K> extractor) {
+        @NotNull final String name,
+        @NotNull final Class<T> dataType,
+        @NotNull final Function<T, K> extractor
+    ) {
         return new DataIndex<>(
-                name,
-                dataType,
-                extractor,
-                (_, ignored) -> {
-                    throw new UnsupportedOperationException(
-                            "Index is immutable: " + name);
-                });
+            name,
+            dataType,
+            extractor,
+            (_, ignored) -> {
+                throw new UnsupportedOperationException(
+                    "Index is immutable: " + name
+                );
+            }
+        );
     }
 
     /**
@@ -84,31 +81,26 @@ public final class DataIndex<T, K> {
      * The updater function is called when {@link #update(Object, Object)} is
      * invoked on the manager to keep the index in sync with the value.
      *
-     * @param name
-     *            a human-readable name for debugging and error messages
-     * @param extractor
-     *            a function that extracts the index key from a value
-     * @param updater
-     *            a function that updates the index key on a value
-     * @param <T>
-     *            the type of the indexed value
-     * @param <K>
-     *            the type of the index key
+     * @param name      a human-readable name for debugging and error messages
+     * @param extractor a function that extracts the index key from a value
+     * @param updater   a function that updates the index key on a value
+     * @param <T>       the type of the indexed value
+     * @param <K>       the type of the index key
      * @return a new mutable index definition
      */
     public static <T, K> @NotNull DataIndex<T, K> ofMutable(
-            @NotNull final String name,
-            @NotNull final Class<T> dataType,
-            @NotNull final Function<T, K> extractor,
-            @NotNull final BiConsumer<T, K> updater) {
+        @NotNull final String name,
+        @NotNull final Class<T> dataType,
+        @NotNull final Function<T, K> extractor,
+        @NotNull final BiConsumer<T, K> updater
+    ) {
         return new DataIndex<>(name, dataType, extractor, updater);
     }
 
     /**
      * Check if this index can handle the given class type.
      *
-     * @param clazz
-     *            the class to check
+     * @param clazz the class to check
      * @return true if this index can handle the class, false otherwise
      */
     public boolean canHandle(@NotNull final Class<?> clazz) {
@@ -118,16 +110,15 @@ public final class DataIndex<T, K> {
     /**
      * Extract the index key from a value.
      *
-     * @param value
-     *            the value to extract the key from
+     * @param value the value to extract the key from
      * @return the extracted key (never null)
-     * @throws NullPointerException
-     *             if the extractor returns null
+     * @throws NullPointerException if the extractor returns null
      */
     public @NotNull K extract(@NotNull final T value) {
         return Objects.requireNonNull(
-                extractor.apply(value),
-                () -> "Index '" + name + "' returned null.");
+            extractor.apply(value),
+            () -> "Index '" + name + "' returned null."
+        );
     }
 
     /**
@@ -136,16 +127,14 @@ public final class DataIndex<T, K> {
      * For immutable indexes, this method throws
      * {@link UnsupportedOperationException}.
      *
-     * @param value
-     *            the value to update
-     * @param key
-     *            the new index key
-     * @throws UnsupportedOperationException
-     *             if this index is immutable
+     * @param value the value to update
+     * @param key   the new index key
+     * @throws UnsupportedOperationException if this index is immutable
      */
     public void update(
-            @NotNull final T value,
-            @NotNull final K key) {
+        @NotNull final T value,
+        @NotNull final K key
+    ) {
         updater.accept(value, key);
     }
 }

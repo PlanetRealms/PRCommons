@@ -48,10 +48,8 @@ import java.util.logging.Logger;
  * <p>
  * Entities used must be annotated with Morphia's {@code @Entity}.
  *
- * @param <K>
- *            The type of map keys
- * @param <V>
- *            The entity type, must have @Id field exposed for lookup
+ * @param <K> The type of map keys
+ * @param <V> The entity type, must have @Id field exposed for lookup
  */
 @RequiredArgsConstructor
 @Getter
@@ -62,11 +60,13 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
     protected final @NotNull String keyFieldName;
     protected final @NotNull Function<K, Object> keyToId; // Used to convert map key to Morphia ID
 
-    public MongoDataMapListManager(@NotNull Cache<K, @NotNull List<V>> mapType,
-            @NotNull Datastore datastore,
-            @NotNull Class<V> entityClass,
-            @NotNull String keyFieldName,
-            @NotNull Function<K, @NotNull Object> keyToId) {
+    public MongoDataMapListManager(
+        @NotNull Cache<K, @NotNull List<V>> mapType,
+        @NotNull Datastore datastore,
+        @NotNull Class<V> entityClass,
+        @NotNull String keyFieldName,
+        @NotNull Function<K, @NotNull Object> keyToId
+    ) {
         super(mapType.asMap());
         this.datastore = datastore;
         this.entityClass = entityClass;
@@ -74,11 +74,13 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         this.keyToId = keyToId;
     }
 
-    public MongoDataMapListManager(@NotNull Map<K, @NotNull List<V>> mapType,
-            @NotNull Datastore datastore,
-            @NotNull Class<V> entityClass,
-            @NotNull String keyFieldName,
-            @NotNull Function<K, @NotNull Object> keyToId) {
+    public MongoDataMapListManager(
+        @NotNull Map<K, @NotNull List<V>> mapType,
+        @NotNull Datastore datastore,
+        @NotNull Class<V> entityClass,
+        @NotNull String keyFieldName,
+        @NotNull Function<K, @NotNull Object> keyToId
+    ) {
         super(mapType);
         this.datastore = datastore;
         this.entityClass = entityClass;
@@ -104,10 +106,8 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
     /**
      * Adds or updates an entry and marks it for saving.
      *
-     * @param key
-     *            The key being modified
-     * @param values
-     *            The list of values
+     * @param key    The key being modified
+     * @param values The list of values
      * @return true if the entry was added/changed, false otherwise
      */
     @Override
@@ -197,8 +197,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
     /**
      * Removes an entry and marks it for deletion.
      *
-     * @param key
-     *            The key being removed
+     * @param key The key being removed
      * @return true if removed, false otherwise
      */
     @Override
@@ -236,8 +235,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * Creates a new empty list for the given key. This method can be overridden by
      * subclasses to provide specific initialization logic.
      *
-     * @param key
-     *            The key for which to create a new list
+     * @param key The key for which to create a new list
      * @return A new empty list, or null if not applicable
      */
     public @Nullable List<V> createNew(@NotNull K key) {
@@ -249,8 +247,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * found in memory. If the list does not exist, a new empty list is created
      * using {@link #createNew(Object)}.
      *
-     * @param key
-     *            The key to retrieve
+     * @param key The key to retrieve
      * @return The list of entities, either loaded or newly created
      * @see #createNew(Object)
      */
@@ -264,10 +261,8 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * If the list does not exist, a new empty list is created using
      * {@link #createNew(Object)}.
      *
-     * @param key
-     *            The key to retrieve
-     * @param cache
-     *            Whether to cache the loaded or created list in memory
+     * @param key   The key to retrieve
+     * @param cache Whether to cache the loaded or created list in memory
      * @return The list of entities, either loaded or newly created
      * @see #createNew(Object)
      */
@@ -304,23 +299,20 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * Schedules periodic saving of the map data. Implementation should be provided
      * by a concrete subclass.
      *
-     * @param saveAction
-     *            The action to execute for saving
+     * @param saveAction The action to execute for saving
      */
     public abstract void scheduleSaving(final @NotNull Runnable saveAction);
 
     /**
      * Saves all values in a list to the datastore immediately.
      *
-     * @param values
-     *            The list of values to save
+     * @param values The list of values to save
      * @return true if save was successful, false otherwise
      */
     public boolean saveValues(@NotNull List<V> values) {
         try {
             for (V value : values) {
-                this.getDatastore()
-                        .save(value);
+                this.getDatastore().save(value);
             }
             return true;
         } catch (Exception e) {
@@ -350,9 +342,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
             // Delete removed entries by ID
             for (K key : deletedKeys) {
                 final Object id = keyToId.apply(key);
-                datastore.find(entityClass)
-                        .filter(Filters.eq(keyFieldName, id))
-                        .delete(DELETE_OPTIONS);
+                datastore.find(entityClass).filter(Filters.eq(keyFieldName, id)).delete(DELETE_OPTIONS);
             }
 
             // Reset tracking sets after save
@@ -360,8 +350,11 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
             deletedKeys.clear();
             return true;
         } catch (Exception e) {
-            logger.log(Level.SEVERE,
-                    "Failed to save map updates with Morphia for " + entityClass.getSimpleName(), e);
+            logger.log(
+                Level.SEVERE,
+                "Failed to save map updates with Morphia for " + entityClass.getSimpleName(),
+                e
+            );
             return false;
         }
     }
@@ -372,8 +365,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * @return true if load was successful, false otherwise
      */
     public boolean loadAction() {
-        try (MorphiaCursor<V> loaded = datastore.find(entityClass)
-                .iterator()) {
+        try (MorphiaCursor<V> loaded = datastore.find(entityClass).iterator()) {
             final Map<K, List<V>> result = new HashMap<>();
 
             while (loaded.hasNext()) {
@@ -381,7 +373,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
                 final K key = extractKeyFromValue(value);
 
                 result.computeIfAbsent(key, k -> new ArrayList<>())
-                        .add(value);
+                    .add(value);
             }
 
             this.set(result);
@@ -389,8 +381,11 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
             deletedKeys.clear();
             return true;
         } catch (Exception e) {
-            logger.log(Level.SEVERE,
-                    "Failed to load map from Morphia for " + entityClass.getSimpleName(), e);
+            logger.log(
+                Level.SEVERE,
+                "Failed to load map from Morphia for " + entityClass.getSimpleName(),
+                e
+            );
             return false;
         }
     }
@@ -398,8 +393,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
     /**
      * Loads entries for specific keys only.
      *
-     * @param keys
-     *            The set of keys to fetch
+     * @param keys The set of keys to fetch
      * @return Map of loaded entities grouped by key
      */
     public @NotNull Map<@NotNull K, @NotNull List<@NotNull V>> loadPartial(@NotNull Collection<@NotNull K> keys) {
@@ -407,9 +401,9 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         try {
             for (K key : keys) {
                 final Object id = keyToId.apply(key);
-                try (MorphiaCursor<V> cursor = datastore.find(entityClass)
-                        .filter(Filters.eq(keyFieldName, id))
-                        .iterator()) {
+                try (MorphiaCursor<V> cursor = datastore.find(entityClass).filter(
+                    Filters.eq(keyFieldName, id)
+                ).iterator()) {
 
                     final List<V> values = new ArrayList<>();
                     while (cursor.hasNext()) {
@@ -422,8 +416,11 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
                 }
             }
         } catch (Exception e) {
-            logger.log(Level.SEVERE,
-                    "Failed to load partial map from Morphia for " + entityClass.getSimpleName(), e);
+            logger.log(
+                Level.SEVERE,
+                "Failed to load partial map from Morphia for " + entityClass.getSimpleName(),
+                e
+            );
         }
         return result;
     }
@@ -434,8 +431,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * Override this method or pass in a Function if your key extraction differs.
      * </p>
      *
-     * @param value
-     *            The entity value
+     * @param value The entity value
      * @return The map key
      */
     protected abstract @NotNull K extractKeyFromValue(@NotNull V value);
@@ -446,28 +442,28 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * <p>
      * This creates a map of keys to lists of the requested field values.
      *
-     * @param fieldName
-     *            The name of the field to extract
-     * @param <T>
-     *            The type of the field value
+     * @param fieldName The name of the field to extract
+     * @param <T>       The type of the field value
      * @return A map of keys to lists of field values
      */
     @Unmodifiable
-    public <T> @NotNull Map<K, @NotNull List<@Nullable T>> extractValuesFromDB(@NotNull String fieldName,
-            @NotNull Class<T> fieldType) {
+    public <T> @NotNull Map<K, @NotNull List<@Nullable T>> extractValuesFromDB(
+        @NotNull String fieldName,
+        @NotNull Class<T> fieldType
+    ) {
         final Map<K, List<T>> result = new HashMap<>();
 
         try {
             final String collectionName = this.getDatastore()
-                    .getCollection(entityClass)
-                    .getNamespace()
-                    .getCollectionName();
+                .getCollection(entityClass)
+                .getNamespace()
+                .getCollectionName();
             final List<Document> documents = this.getDatastore()
-                    .getDatabase()
-                    .getCollection(collectionName)
-                    .find()
-                    .projection(Projections.include(keyFieldName, fieldName))
-                    .into(new ArrayList<>());
+                .getDatabase()
+                .getCollection(collectionName)
+                .find()
+                .projection(Projections.include(keyFieldName, fieldName))
+                .into(new ArrayList<>());
 
             for (Document doc : documents) {
                 final Object keyFieldValue = doc.get(keyFieldName);
@@ -478,12 +474,13 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
 
                 final T value = doc.get(fieldName, fieldType);
                 result.computeIfAbsent(key, k -> new ArrayList<>())
-                        .add(value);
+                    .add(value);
             }
             return result;
         } catch (Exception e) {
             logger.severe("Failed to extract field '" + fieldName +
-                    "' from database: " + e.getMessage());
+                "' from database: " + e.getMessage()
+            );
             return Collections.emptyMap();
         }
     }
@@ -494,8 +491,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * This method should be overridden if your key type is not UUID.
      * </p>
      *
-     * @param id
-     *            The ID object from the database
+     * @param id The ID object from the database
      * @return The converted key, or null if conversion fails
      */
     @SuppressWarnings("unchecked")

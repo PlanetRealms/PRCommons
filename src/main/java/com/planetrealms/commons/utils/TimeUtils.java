@@ -17,8 +17,7 @@ public class TimeUtils {
      * Formats a time in seconds to a day-hour-minute-second format, omitting the
      * time unit if it is 0
      *
-     * @param timeSec
-     *            Time in seconds
+     * @param timeSec Time in seconds
      * @return Formatted time
      */
     public static @NotNull String formatTime(long timeSec) {
@@ -32,20 +31,15 @@ public class TimeUtils {
         StringBuilder formattedTime = new StringBuilder();
 
         if (days > 0)
-            formattedTime.append(days)
-                    .append("d ");
+            formattedTime.append(days).append("d ");
         if (hours > 0)
-            formattedTime.append(hours)
-                    .append("h ");
+            formattedTime.append(hours).append("h ");
         if (minutes > 0)
-            formattedTime.append(minutes)
-                    .append("m ");
+            formattedTime.append(minutes).append("m ");
         if (seconds > 0 && days == 0 && hours == 0)
-            formattedTime.append(seconds)
-                    .append("s");
+            formattedTime.append(seconds).append("s");
 
-        final String finalFormattedTime = formattedTime.toString()
-                .trim();
+        final String finalFormattedTime = formattedTime.toString().trim();
         return finalFormattedTime.isEmpty() ? "0s" : finalFormattedTime;
     }
 
@@ -57,10 +51,10 @@ public class TimeUtils {
      */
     public static long getNextDayStartTimestamp() {
         return LocalDate.now()
-                .plusDays(1)
-                .atStartOfDay()
-                .atZone(ZoneId.systemDefault())
-                .toInstant()
-                .toEpochMilli();
+            .plusDays(1)
+            .atStartOfDay()
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli();
     }
 }
