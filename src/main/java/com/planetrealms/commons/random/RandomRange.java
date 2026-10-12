@@ -44,8 +44,8 @@ public class RandomRange<T extends Number> {
     }
 
     /**
-     * Deserializes a RandomRange from a JsonObject.
-     * Supports both single value and array of 2 values.
+     * Deserializes a RandomRange from a JsonObject. Supports both single value and
+     * array of 2 values.
      *
      * @param effectData JsonObject to deserialize from
      * @param key        Key to deserialize from
@@ -53,13 +53,19 @@ public class RandomRange<T extends Number> {
      * @param <T>        Number type
      * @return Deserialized RandomRange
      */
-    public static <T extends Number> @Nullable RandomRange<T> deserializeRandomRange(@NotNull JsonObject effectData, @NotNull String key, @NotNull Class<T> clazz) {
+    public static <T extends Number> @Nullable RandomRange<T> deserializeRandomRange(
+        @NotNull JsonObject effectData,
+        @NotNull String key,
+        @NotNull Class<T> clazz
+    ) {
         if (effectData.has(key)) {
             JsonElement element = effectData.get(key);
             if (element.isJsonArray()) {
                 JsonArray array = element.getAsJsonArray();
                 Number min = array.get(0).getAsNumber();
-                Number max = (array.size() > 1) ? array.get(1).getAsNumber() : min;
+                Number max = (array.size() > 1)
+                    ? array.get(1).getAsNumber()
+                    : min;
                 min = NumberUtils.getGeneric(min, clazz);
                 max = NumberUtils.getGeneric(max, clazz);
                 return new RandomRange<>((T) min, (T) max);

@@ -8,15 +8,19 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * A data map manager with saving capabilities.
- * This class provides methods to save and load a map to a file.
+ * A data map manager with saving capabilities. This class provides methods to
+ * save and load a map to a file.
  *
  * @param <K> The key type of the map.
  * @param <V> The value type of the map.
@@ -36,13 +40,15 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
         this.scheduleSaving(this::queueSave);
     }
 
-    public SavingDataMapManager(@NotNull Map<K, V> mapType,
-                                @NotNull FileLoader fileLoader,
-                                @NotNull DataSavingManager dataSavingManager,
-                                @NotNull Gson gson,
-                                @NotNull File file,
-                                @NotNull Type type,
-                                boolean mergeDefaults) {
+    public SavingDataMapManager(
+        @NotNull Map<K, V> mapType,
+        @NotNull FileLoader fileLoader,
+        @NotNull DataSavingManager dataSavingManager,
+        @NotNull Gson gson,
+        @NotNull File file,
+        @NotNull Type type,
+        boolean mergeDefaults
+    ) {
         super(mapType);
         this.fileLoader = fileLoader;
         this.dataSavingManager = dataSavingManager;
@@ -57,11 +63,12 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Schedules the saving of the map.
-     * Can look something like this:
+     * Schedules the saving of the map. Can look something like this:
+     * <p>
+     *
      * <pre>{@code
-     *         taskScheduler.schedule(Tasks.timerAsync(PRToolkit.INSTANCE, 20 * 300, 20 * 300, saveAction));
-     *         }</pre>
+     * taskScheduler.schedule(Tasks.timerAsync(PRToolkit.INSTANCE, 20 * 300, 20 * 300, saveAction));
+     * }</pre>
      * <p>
      * It's important that the tasks in scheduled using the plugin's task scheduler.
      *
@@ -72,10 +79,10 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Reloads the map from the file.
-     * This method clears the map before loading it.
+     * Reloads the map from the file. This method clears the map before loading it.
      *
-     * @param createDefault Whether to create a default file from resources if the file does not exist.
+     * @param createDefault Whether to create a default file from resources if the file does
+     * not exist.
      * @see #loadAction(boolean)
      */
     public void reload(boolean createDefault) {
@@ -84,8 +91,8 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Saves the map to the file.
-     * If the file does not exist, this method should create the parent directories.
+     * Saves the map to the file. If the file does not exist, this method should
+     * create the parent directories.
      *
      * @return true if the map was saved successfully.
      * @implNote Can be overridden to provide custom saving behavior.
@@ -104,10 +111,11 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Loads the map from the file.
-     * If the file does not exist, this method should return true.
+     * Loads the map from the file. If the file does not exist, this method should
+     * return true.
      *
-     * @param createDefault Whether to create a default file from resources if the file does not exist.
+     * @param createDefault Whether to create a default file from resources if the file does
+     * not exist.
      * @return true if the file does not exist or the map was loaded successfully.
      * @implNote Can be overridden to provide custom loading behavior.
      */
@@ -115,16 +123,23 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
         if (!file.exists()) {
             if (createDefault)
                 fileLoader.loadSingleFile(file);
-            else return true;
+            else
+                return true;
         }
 
         // Optionally merge defaults
         if (mergeDefaults) {
-            final String resourcePath = fileLoader.getDataFolder().toPath().relativize(file.toPath()).toString().replace("\\", "/");
+            final String resourcePath = fileLoader.getDataFolder()
+                .toPath()
+                .relativize(file.toPath())
+                .toString()
+                .replace("\\", "/");
             try (InputStream defaultStream = fileLoader.getResource(resourcePath)) {
                 if (defaultStream != null)
                     JSONUtils.mergeDefaultsFromResource(gson, file, defaultStream)
-                            .forEach(added -> logger.warning("Added default config key: " + added + " in " + file.getPath()));
+                        .forEach(added ->
+                            logger.warning("Added default config key: " + added + " in " + file.getPath())
+                        );
             } catch (IOException e) {
                 logger.log(Level.WARNING, "Failed to merge defaults for " + file.getPath(), e);
             }
@@ -142,8 +157,8 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * @return The object to save in {@link #saveAction()}.
-     * Should be the same as the map type provided in the constructor.
+     * @return The object to save in {@link #saveAction()}. Should be the same as
+     * the map type provided in the constructor.
      * @implNote By default, this method returns the map.
      */
     public @NotNull Object getSaveObject() {
@@ -151,8 +166,8 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
-     * Sets the map from the object loaded from the file.
-     * Should be the same as the map type provided in the constructor.
+     * Sets the map from the object loaded from the file. Should be the same as the
+     * map type provided in the constructor.
      *
      * @param object The object to load the map from.
      * @implNote By default, this method casts the object to a map and sets it.

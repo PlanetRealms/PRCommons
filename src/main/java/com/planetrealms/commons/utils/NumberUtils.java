@@ -27,9 +27,9 @@ public class NumberUtils {
     /**
      * Rounds a number to the given number of decimal places
      *
-     * @param toRound Number to round
+     * @param toRound  Number to round
      * @param roundNum Number of decimal places to round to
-     * @param <T> Number type
+     * @param <T>      Number type
      * @return Rounded number
      */
     @SuppressWarnings("unchecked")
@@ -42,7 +42,7 @@ public class NumberUtils {
      * Negates a number
      *
      * @param toRound Number to negate
-     * @param <T> Number type
+     * @param <T>     Number type
      * @return Negated number
      */
     public static <T extends Number> T negate(@NotNull T toRound) {
@@ -52,9 +52,9 @@ public class NumberUtils {
     /**
      * Gets the specific generic number type
      *
-     * @param val Number to get the generic type from
+     * @param val   Number to get the generic type from
      * @param clazz Class of the number
-     * @param <T> Number type
+     * @param <T>   Number type
      * @return Generic number type
      */
     @SuppressWarnings("unchecked")
@@ -81,7 +81,7 @@ public class NumberUtils {
      * Gets the maximum value of the given number type
      *
      * @param numClass Number class to get the maximum value from
-     * @param <T> Number type
+     * @param <T>      Number type
      * @return Maximum value of the number type
      */
     public static <T extends Number> T getMaxValue(@NotNull Class<T> numClass) {

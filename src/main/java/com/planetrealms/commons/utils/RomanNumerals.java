@@ -82,13 +82,17 @@ public class RomanNumerals {
     }
 
     /**
-     * Resolves an Arabic value from two adjacent numerals, accounting for subtraction logic.
+     * Resolves an Arabic value from two adjacent numerals, accounting for
+     * subtraction logic.
      *
      * @param leftNumeral  the current numeral (left of the previous one).
      * @param rightNumeral the last processed numeral (right of the current one).
      * @return the Arabic value, negated if necessary.
      */
-    private static int getIntegerValueFromAdjacentNumerals(@NotNull final String leftNumeral, @NotNull final String rightNumeral) {
+    private static int getIntegerValueFromAdjacentNumerals(
+        @NotNull final String leftNumeral,
+        @NotNull final String rightNumeral
+    ) {
         final int leftNumeralValue = NUMBER_BY_NUMERAL.get(leftNumeral);
         final int rightNumeralValue = rightNumeral.isEmpty() ? 0 : NUMBER_BY_NUMERAL.get(rightNumeral);
 

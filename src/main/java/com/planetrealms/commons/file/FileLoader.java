@@ -6,7 +6,11 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.file.Files;
@@ -22,10 +26,10 @@ import java.util.logging.Logger;
 public class FileLoader {
     private final @NotNull File dataFolder;
     private final @NotNull ClassLoader classLoader;
-    
+
     private final Logger logger = PRCommons.INSTANCE.getLogger();
 
-    public  @NotNull Map<String, File> loadFile(@NotNull String... filePaths) {
+    public @NotNull Map<String, File> loadFile(@NotNull String... filePaths) {
         Map<String, File> files = new HashMap<>();
         for (String filePath : filePaths) {
             Path configPath = dataFolder.toPath().resolve(filePath);
@@ -48,8 +52,8 @@ public class FileLoader {
 
     public @NotNull Map<String, File> loadFile(@NotNull String dir, @NotNull String[] filePaths) {
         String[] paths = Arrays.stream(filePaths)
-                .map(path -> dir + File.separator + path)
-                .toArray(String[]::new);
+            .map(path -> dir + File.separator + path)
+            .toArray(String[]::new);
         return loadFile(paths);
     }
 
@@ -73,7 +77,9 @@ public class FileLoader {
         resourcePath = resourcePath.replace('\\', '/');
         InputStream in = getResource(resourcePath);
         if (in == null)
-            throw new IllegalArgumentException("The embedded resource '" + resourcePath + "' cannot be found in " + dataFolder);
+            throw new IllegalArgumentException(
+                "The embedded resource '" + resourcePath + "' cannot be found in " + dataFolder
+            );
 
         File outFile = new File(dataFolder, resourcePath);
         int lastIndex = resourcePath.lastIndexOf('/');
@@ -93,7 +99,9 @@ public class FileLoader {
                 }
                 in.close();
             } else {
-                logger.log(Level.WARNING, "Could not save " + outFile.getName() + " to " + outFile + " because it already exists.");
+                logger.log(Level.WARNING,
+                    "Could not save " + outFile.getName() + " to " + outFile + " because it already exists."
+                );
             }
         } catch (IOException ex) {
             logger.log(Level.SEVERE, "Could not save " + outFile.getName() + " to " + outFile, ex);
@@ -103,7 +111,8 @@ public class FileLoader {
     public @Nullable InputStream getResource(@NotNull String filename) {
         try {
             URL url = classLoader.getResource(filename);
-            if (url == null) return null;
+            if (url == null)
+                return null;
 
             URLConnection connection = url.openConnection();
             connection.setUseCaches(false);

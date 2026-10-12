@@ -13,8 +13,9 @@ import java.util.function.Function;
 /**
  * A type-safe index definition for {@link IndexedDataMapManager}.
  * <p>
- * Each index has a human-readable name, a key extractor function, and an optional
- * updater function. Indexes can be immutable (read-only) or mutable (updatable).
+ * Each index has a human-readable name, a key extractor function, and an
+ * optional updater function. Indexes can be immutable (read-only) or mutable
+ * (updatable).
  *
  * @param <T> the type of the indexed value
  * @param <K> the type of the index key
@@ -48,8 +49,8 @@ public final class DataIndex<T, K> {
     /**
      * Create an immutable (read-only) index definition.
      * <p>
-     * Attempting to update this index via {@link #update(Object, Object)} will throw
-     * {@link UnsupportedOperationException}.
+     * Attempting to update this index via {@link #update(Object, Object)} will
+     * throw {@link UnsupportedOperationException}.
      *
      * @param name      a human-readable name for debugging and error messages
      * @param extractor a function that extracts the index key from a value
@@ -58,27 +59,27 @@ public final class DataIndex<T, K> {
      * @return a new immutable index definition
      */
     public static <T, K> @NotNull DataIndex<T, K> ofImmutable(
-            @NotNull final String name,
-            @NotNull final Class<T> dataType,
-            @NotNull final Function<T, K> extractor
+        @NotNull final String name,
+        @NotNull final Class<T> dataType,
+        @NotNull final Function<T, K> extractor
     ) {
         return new DataIndex<>(
-                name,
-                dataType,
-                extractor,
-                (_, ignored) -> {
-                    throw new UnsupportedOperationException(
-                            "Index is immutable: " + name
-                    );
-                }
+            name,
+            dataType,
+            extractor,
+            (_, ignored) -> {
+                throw new UnsupportedOperationException(
+                    "Index is immutable: " + name
+                );
+            }
         );
     }
 
     /**
      * Create a mutable (updatable) index definition.
      * <p>
-     * The updater function is called when {@link #update(Object, Object)} is invoked
-     * on the manager to keep the index in sync with the value.
+     * The updater function is called when {@link #update(Object, Object)} is
+     * invoked on the manager to keep the index in sync with the value.
      *
      * @param name      a human-readable name for debugging and error messages
      * @param extractor a function that extracts the index key from a value
@@ -88,10 +89,10 @@ public final class DataIndex<T, K> {
      * @return a new mutable index definition
      */
     public static <T, K> @NotNull DataIndex<T, K> ofMutable(
-            @NotNull final String name,
-            @NotNull final Class<T> dataType,
-            @NotNull final Function<T, K> extractor,
-            @NotNull final BiConsumer<T, K> updater
+        @NotNull final String name,
+        @NotNull final Class<T> dataType,
+        @NotNull final Function<T, K> extractor,
+        @NotNull final BiConsumer<T, K> updater
     ) {
         return new DataIndex<>(name, dataType, extractor, updater);
     }
@@ -115,23 +116,24 @@ public final class DataIndex<T, K> {
      */
     public @NotNull K extract(@NotNull final T value) {
         return Objects.requireNonNull(
-                extractor.apply(value),
-                () -> "Index '" + name + "' returned null."
+            extractor.apply(value),
+            () -> "Index '" + name + "' returned null."
         );
     }
 
     /**
      * Update the index key on a value.
      * <p>
-     * For immutable indexes, this method throws {@link UnsupportedOperationException}.
+     * For immutable indexes, this method throws
+     * {@link UnsupportedOperationException}.
      *
      * @param value the value to update
      * @param key   the new index key
      * @throws UnsupportedOperationException if this index is immutable
      */
     public void update(
-            @NotNull final T value,
-            @NotNull final K key
+        @NotNull final T value,
+        @NotNull final K key
     ) {
         updater.accept(value, key);
     }

@@ -14,8 +14,8 @@ import java.time.ZoneId;
 public class TimeUtils {
 
     /**
-     * Formats a time in seconds to a day-hour-minute-second format,
-     * omitting the time unit if it is 0
+     * Formats a time in seconds to a day-hour-minute-second format, omitting the
+     * time unit if it is 0
      *
      * @param timeSec Time in seconds
      * @return Formatted time
@@ -44,16 +44,17 @@ public class TimeUtils {
     }
 
     /**
-     * Get the timestamp of the start of the next day.
-     * Please note that this uses the local timezone.
+     * Get the timestamp of the start of the next day. Please note that this uses
+     * the local timezone.
+     *
      * @return Timestamp indicating the start of the next day
      */
     public static long getNextDayStartTimestamp() {
         return LocalDate.now()
-                .plusDays(1)
-                .atStartOfDay()
-                .atZone(ZoneId.systemDefault())
-                .toInstant()
-                .toEpochMilli();
+            .plusDays(1)
+            .atStartOfDay()
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli();
     }
 }

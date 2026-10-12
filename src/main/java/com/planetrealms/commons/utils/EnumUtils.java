@@ -7,7 +7,10 @@ import org.jetbrains.annotations.NotNull;
 public class EnumUtils {
 
     public static @NotNull String getFancyName(@NotNull Enum<?> enumName) {
-        final String[] words = enumName.name().toLowerCase().replace("_", " ").split(" ");
+        final String[] words = enumName.name()
+            .toLowerCase()
+            .replace("_", " ")
+            .split(" ");
         final StringBuilder sb = new StringBuilder();
         for (String word : words) {
             if (!word.isEmpty()) {

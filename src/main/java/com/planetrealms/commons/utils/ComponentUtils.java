@@ -28,10 +28,14 @@ public class ComponentUtils {
      * @param replace    Text to replace with
      * @return List of Components with replaced text
      */
-    public static @NotNull List<Component> replace(@NotNull Collection<@NotNull Component> components, @NotNull String match, @NotNull Component replace) {
+    public static @NotNull List<Component> replace(
+        @NotNull Collection<@NotNull Component> components,
+        @NotNull String match,
+        @NotNull Component replace
+    ) {
         return components.stream()
-                .map(component -> replace(component, match, replace))
-                .toList();
+            .map(component -> replace(component, match, replace))
+            .toList();
     }
 
     /**
@@ -41,18 +45,18 @@ public class ComponentUtils {
      * @param match   Text to match
      * @param replace Text to replace with
      * @return Component with replaced text
-     * @see #replace(Collection, String, Component) 
+     * @see #replace(Collection, String, Component)
      */
-    public static @NotNull Component replace(@NotNull Component target, @NotNull String match, @NotNull Component replace) {
-        return target.replaceText(builder ->
-            builder.matchLiteral(match)
-                    .replacement(replace)
-        );
+    public static @NotNull Component replace(
+        @NotNull Component target,
+        @NotNull String match,
+        @NotNull Component replace
+    ) {
+        return target.replaceText(builder -> builder.matchLiteral(match).replacement(replace));
     }
 
     /**
-     * Converts the Component to String.
-     * Will preserve only color codes
+     * Converts the Component to String. Will preserve only color codes
      *
      * @param component Component to convert
      * @return String from Component with only unformatted color codes
@@ -62,8 +66,8 @@ public class ComponentUtils {
     }
 
     /**
-     * Converts the Component to String.
-     * Will apply colors by replacing ampersand with section char
+     * Converts the Component to String. Will apply colors by replacing ampersand
+     * with section char
      *
      * @param component Component to convert
      * @return String from Component with only formatted color codes
@@ -73,8 +77,7 @@ public class ComponentUtils {
     }
 
     /**
-     * Convert component to JSON
-     * Will preserve everything (colors, events, ...)
+     * Convert component to JSON Will preserve everything (colors, events, ...)
      *
      * @param component Component to convert
      * @return JSONElement from Component
@@ -84,8 +87,8 @@ public class ComponentUtils {
     }
 
     /**
-     * Convert component to String of JSON
-     * Will preserve everything (colors, events, ...)
+     * Convert component to String of JSON Will preserve everything (colors, events,
+     * ...)
      *
      * @param component Component to convert
      * @return String of JSON from Component
@@ -96,6 +99,7 @@ public class ComponentUtils {
 
     /**
      * Convert list of components to JSON string
+     *
      * @param components List of components to convert
      * @return JSON string from list of components
      */
@@ -105,6 +109,7 @@ public class ComponentUtils {
 
     /**
      * Convert JSON string to Component
+     *
      * @param jsonString JSON string to convert
      * @return Component from JSON string
      */
@@ -114,6 +119,7 @@ public class ComponentUtils {
 
     /**
      * Convert Component to MiniMessage string
+     *
      * @param component Component to convert
      * @return MiniMessage string from Component
      */
@@ -123,24 +129,31 @@ public class ComponentUtils {
 
     /**
      * Split the component by newlines
+     *
      * @param component Component to split
      * @return List of components split by newlines
      */
     public static @NotNull List<Component> splitNewLines(@NotNull Component component) {
         return Arrays.stream(toMiniMessage(component).split("<newline>"))
-                .map(ColorUtils::color)
-                .toList();
+            .map(ColorUtils::color)
+            .toList();
     }
 
     /**
-     * This feature is present in adventure, but not in the version used by the server
-     * @param component Component to add decoration to
+     * This feature is present in adventure, but not in the version used by the
+     * server
+     *
+     * @param component  Component to add decoration to
      * @param decoration Decoration to add
-     * @param state State of the decoration
+     * @param state      State of the decoration
      * @return Component with added decoration
      * @apiNote Used for compatibility with older versions
      */
-    public static @NotNull Component decorationIfAbsent(@NotNull Component component, @NotNull TextDecoration decoration, @NotNull TextDecoration.State state) {
+    public static @NotNull Component decorationIfAbsent(
+        @NotNull Component component,
+        @NotNull TextDecoration decoration,
+        @NotNull TextDecoration.State state
+    ) {
         if (component.decoration(decoration) == TextDecoration.State.NOT_SET)
             return component.decoration(decoration, state);
         return component;

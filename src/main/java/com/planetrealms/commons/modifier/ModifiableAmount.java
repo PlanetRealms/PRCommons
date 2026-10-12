@@ -7,7 +7,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -93,17 +99,19 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull List<@NotNull Modifier<Double>> getModifiersFromSource(final @Nullable Object source) {
         return modifiers.stream()
-                .filter(modifier -> Objects.equals(modifier.source(), source))
-                .toList();
+            .filter(modifier -> Objects.equals(modifier.source(), source))
+            .toList();
     }
 
     /**
      * Gets all modifiers from sources matching a predicate
      */
-    public @NotNull List<@NotNull Modifier<Double>> getModifiersFromSource(final @NotNull Predicate<@NotNull Object> sourcePredicate) {
+    public @NotNull List<@NotNull Modifier<Double>> getModifiersFromSource(
+        final @NotNull Predicate<@NotNull Object> sourcePredicate
+    ) {
         return modifiers.stream()
-                .filter(modifier -> sourcePredicate.test(modifier.source()))
-                .toList();
+            .filter(modifier -> sourcePredicate.test(modifier.source()))
+            .toList();
     }
 
     /**
@@ -111,19 +119,21 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull List<@NotNull Modifier<Double>> getModifiersOfType(final @NotNull ModifierType type) {
         return modifiers.stream()
-                .filter(modifier -> modifier.type() == type)
-                .toList();
+            .filter(modifier -> modifier.type() == type)
+            .toList();
     }
 
     /**
-     * Gets the total amount added from a specific source (both flat and multiplicative)
+     * Gets the total amount added from a specific source (both flat and
+     * multiplicative)
      */
     public @NotNull T getTotalFromSource(final @Nullable Object source) {
         double flatTotal = 0;
         double multiplicativeTotal = 1;
 
         for (Modifier<Double> modifier : modifiers) {
-            if (!Objects.equals(modifier.source(), source)) continue;
+            if (!Objects.equals(modifier.source(), source))
+                continue;
 
             if (modifier.type() == ModifierType.FLAT) {
                 flatTotal += modifier.amount();
@@ -133,7 +143,8 @@ public class ModifiableAmount<T extends Number> {
         }
 
         // Calculate the contribution from this source
-        final double contribution = (baseAmount.doubleValue() * multiplicativeTotal) + flatTotal - baseAmount.doubleValue();
+        final double contribution = (baseAmount.doubleValue() * multiplicativeTotal) + flatTotal
+            - baseAmount.doubleValue();
         return NumberUtils.getGeneric(contribution, clazz);
     }
 
@@ -142,7 +153,8 @@ public class ModifiableAmount<T extends Number> {
         double multiplicativeTotal = 1;
 
         for (Modifier<Double> modifier : modifiers) {
-            if (!sourcePredicate.test(modifier.source())) continue;
+            if (!sourcePredicate.test(modifier.source()))
+                continue;
 
             if (modifier.type() == ModifierType.FLAT) {
                 flatTotal += modifier.amount();
@@ -152,7 +164,8 @@ public class ModifiableAmount<T extends Number> {
         }
 
         // Calculate the contribution from this source
-        final double contribution = (baseAmount.doubleValue() * multiplicativeTotal) + flatTotal - baseAmount.doubleValue();
+        final double contribution = (baseAmount.doubleValue() * multiplicativeTotal) + flatTotal
+            - baseAmount.doubleValue();
         return NumberUtils.getGeneric(contribution, clazz);
     }
 
@@ -161,15 +174,16 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull T getFlatAmountFromSource(final @Nullable Object source) {
         final double total = modifiers.stream()
-                .filter(modifier -> Objects.equals(modifier.source(), source))
-                .filter(modifier -> modifier.type() == ModifierType.FLAT)
-                .mapToDouble(Modifier::amount)
-                .sum();
+            .filter(modifier -> Objects.equals(modifier.source(), source))
+            .filter(modifier -> modifier.type() == ModifierType.FLAT)
+            .mapToDouble(Modifier::amount)
+            .sum();
         return NumberUtils.getGeneric(total, clazz);
     }
 
     /**
-     * Gets the combined multiplier from a specific source (as a percentage, e.g., 0.2 for +20%)
+     * Gets the combined multiplier from a specific source (as a percentage, e.g.,
+     * 0.2 for +20%)
      */
     public double getMultiplierFromSource(final @Nullable Object source) {
         double multiplier = 1;
@@ -184,9 +198,9 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull T getTotalFlatAmount() {
         final double total = modifiers.stream()
-                .filter(modifier -> modifier.type() == ModifierType.FLAT)
-                .mapToDouble(Modifier::amount)
-                .sum();
+            .filter(modifier -> modifier.type() == ModifierType.FLAT)
+            .mapToDouble(Modifier::amount)
+            .sum();
         return NumberUtils.getGeneric(total, clazz);
     }
 
@@ -202,8 +216,8 @@ public class ModifiableAmount<T extends Number> {
     }
 
     /**
-     * Calculates the final amount after all modifiers
-     * Order of operations: (base + flat modifiers) * multiplicative modifiers
+     * Calculates the final amount after all modifiers Order of operations: (base +
+     * flat modifiers) * multiplicative modifiers
      */
     public @NotNull T getFinalAmount() {
         if (cacheValid && cachedFinalAmount != null)
@@ -245,12 +259,13 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull Map<@NotNull Object, @NotNull List<@NotNull Modifier<Double>>> getModifiersBySource() {
         return modifiers.stream()
-                .filter(modifier -> modifier.source() != null)
-                .collect(Collectors.groupingBy(
-                        Modifier::source,
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
+            .filter(modifier -> modifier.source() != null)
+            .collect(Collectors.groupingBy(
+                Modifier::source,
+                LinkedHashMap::new,
+                Collectors.toList()
+            )
+        );
     }
 
     /**
@@ -285,9 +300,9 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull Modifier<Double> addFlatAmount(final @Nullable Object source, final @NotNull Number amount) {
         final var modifier = new SimpleModifier<>(
-                source,
-                amount.doubleValue(),
-                ModifierType.FLAT
+            source,
+            amount.doubleValue(),
+            ModifierType.FLAT
         );
         this.addModifier(modifier);
         return modifier;
@@ -298,9 +313,9 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull Modifier<Double> addMultiplier(final @Nullable Object source, final @NotNull Number multiplier) {
         final var modifier = new SimpleModifier<>(
-                source,
-                multiplier.doubleValue(),
-                ModifierType.MULTIPLICATIVE
+            source,
+            multiplier.doubleValue(),
+            ModifierType.MULTIPLICATIVE
         );
         this.addModifier(modifier);
         return modifier;

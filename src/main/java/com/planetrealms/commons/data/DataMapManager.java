@@ -5,12 +5,19 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
  * A simple manager to ease the use of data maps.
+ *
  * @param <K> The type of the key.
  * @param <V> The type of the value.
  */
@@ -23,6 +30,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Create a new instance of the data map manager with a specific map type.
+     *
      * @param mapType The type of map to use.
      */
     @SneakyThrows
@@ -47,7 +55,8 @@ public abstract class DataMapManager<K, V> {
      *
      * @param key   Key of type
      * @param value Value of type
-     * @return True if the key-value pair was added, false if the key already exists and needed to be overwritten.
+     * @return True if the key-value pair was added, false if the key already exists
+     * and needed to be overwritten.
      */
     public boolean add(@NotNull K key, @NotNull V value) {
         return dataMap.put(key, value) == null;
@@ -55,6 +64,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Add multiple key-value pairs to the data map.
+     *
      * @param data The data to add.
      * @return A map of values that were overwritten.
      */
@@ -70,6 +80,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Check if the data map contains a specific value.
+     *
      * @param value The value to check for.
      * @return True if the value is present in the data map.
      */
@@ -79,6 +90,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Check if the data map contains a specific key.
+     *
      * @param key The key to check for.
      * @return True if the key is present in the data map.
      */
@@ -88,7 +100,8 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Check if the data map contains a specific key-value pair.
-     * @param key The key to check for.
+     *
+     * @param key   The key to check for.
      * @param value The value to check for.
      * @return True if the key-value pair is present in the data map.
      */
@@ -98,8 +111,10 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Remove a key-value pair from the data map.
+     *
      * @param key The key to remove.
-     * @return True if the key-value pair was removed, false if the key did not exist.
+     * @return True if the key-value pair was removed, false if the key did not
+     * exist.
      */
     public boolean remove(@NotNull K key) {
         return dataMap.remove(key) != null;
@@ -107,6 +122,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Remove a value from the data map.
+     *
      * @param value The value to remove.
      * @return True if the value was removed, false if the value did not exist.
      */
@@ -116,6 +132,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Get a value from the data map.
+     *
      * @param key The key to get the value for.
      * @return The value for the key, or null if the key does not exist.
      */
@@ -125,7 +142,8 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Get a value from the data map, or add it if it does not exist.
-     * @param key The key to get the value for.
+     *
+     * @param key           The key to get the value for.
      * @param valueSupplier The supplier to get the value if the key does not exist.
      * @return The value for the key, or the added value if the key did not exist.
      */
@@ -140,21 +158,25 @@ public abstract class DataMapManager<K, V> {
     }
 
     /**
-     * Get a value from the data map or null if it does not exist.
-     * Then remove the value from the data map.
+     * Get a value from the data map or null if it does not exist. Then remove the
+     * value from the data map.
      *
      * @param key The key to get the value for.
-     * @return The value for the key, or the default value if the key does not exist.
+     * @return The value for the key, or the default value if the key does not
+     * exist.
      */
     public @Nullable V getAndRemove(@NotNull K key) {
         return dataMap.remove(key);
     }
 
     /**
-     * Get a value from the data map, or return a default value if it does not exist.
-     * @param key The key to get the value for.
+     * Get a value from the data map, or return a default value if it does not
+     * exist.
+     *
+     * @param key             The key to get the value for.
      * @param defaultSupplier The default value to return if the key does not exist.
-     * @return The value for the key, or the default value if the key does not exist.
+     * @return The value for the key, or the default value if the key does not
+     * exist.
      */
     @Contract("_, !null -> !null")
     public @Nullable V getOrDefault(@NotNull K key, @Nullable Supplier<@Nullable V> defaultSupplier) {
@@ -167,6 +189,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Get a value from the data map, or throw an exception if it does not exist.
+     *
      * @param key The key to get the value for.
      * @return The value for the key.
      * @throws NoSuchElementException If the key does not exist.
@@ -179,14 +202,17 @@ public abstract class DataMapManager<K, V> {
     }
 
     /**
-     * Get a value from the data map, or throw a custom exception if it does not exist.
-     * @param key The key to get the value for.
+     * Get a value from the data map, or throw a custom exception if it does not
+     * exist.
+     *
+     * @param key       The key to get the value for.
      * @param exception The exception to throw if the key does not exist.
-     * @param <X> The type of exception to throw.
+     * @param <X>       The type of exception to throw.
      * @return The value for the key.
      * @throws X If the key does not exist.
      */
-    public <X extends Throwable> @NotNull V getOrThrow(@NotNull K key, @NotNull Supplier<@NotNull X> exception) throws X {
+    public <X extends Throwable> @NotNull V getOrThrow(@NotNull K key, @NotNull Supplier<@NotNull X> exception)
+        throws X {
         V value = dataMap.get(key);
         if (value == null)
             throw exception.get();
@@ -195,6 +221,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Get a set of keys from the data map.
+     *
      * @return A set of keys.
      */
     public @NotNull Set<K> getKeys() {
@@ -203,6 +230,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Get a list of values from the data map.
+     *
      * @return A list of values.
      */
     public @NotNull List<V> getValues() {
@@ -211,6 +239,7 @@ public abstract class DataMapManager<K, V> {
 
     /**
      * Get the data map.
+     *
      * @return A new map containing the data map.
      */
     public @NotNull Map<K, V> getMap() {
@@ -229,13 +258,14 @@ public abstract class DataMapManager<K, V> {
     public @NotNull Set<K> findDuplicateValues() {
         Set<V> uniqueValues = new HashSet<>();
         return dataMap.entrySet().stream()
-                .filter(e -> !uniqueValues.add(e.getValue()))
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toSet());
+            .filter(e -> !uniqueValues.add(e.getValue()))
+            .map(Map.Entry::getKey)
+            .collect(Collectors.toSet());
     }
 
     /**
      * Set the data map to a new map.
+     *
      * @param data The new map to set.
      */
     public void set(@NotNull Map<K, V> data) {

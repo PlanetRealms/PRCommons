@@ -22,7 +22,7 @@ public final class ColorUtils {
     /**
      * Translates colors using MiniMessage and legacy colors
      *
-     * @param string String text to translate colors on
+     * @param string    String text to translate colors on
      * @param resolvers Tag resolvers to use
      * @return Component text with translated colors
      */
@@ -32,32 +32,38 @@ public final class ColorUtils {
 
     /**
      * Translates colors using MiniMessage and legacy colors
-     * @param strings Collection of strings to translate colors on
+     *
+     * @param strings   Collection of strings to translate colors on
      * @param resolvers Tag resolvers to use
      * @return List of Components with translated colors
      */
-    public static @NotNull List<Component> color(@NotNull Collection<String> strings, @NotNull TagResolver... resolvers) {
+    public static @NotNull List<Component> color(
+        @NotNull Collection<String> strings,
+        @NotNull TagResolver... resolvers
+    ) {
         return strings.stream()
-                .map(s -> MiniMessageConverter.getFromLegacy(s, resolvers))
-                .toList();
+            .map(s -> MiniMessageConverter.getFromLegacy(s, resolvers))
+            .toList();
     }
 
     /**
-     * Removes the color from the given Component and returns String
-     * with unformatted colors
+     * Removes the color from the given Component and returns String with
+     * unformatted colors
      *
      * @param text Component to remove color from
      * @return String with unformatted colors
      */
     public static @NotNull String stripColor(@NotNull Component text) {
         return PlainTextComponentSerializer.plainText().serialize(
-                LegacyComponentSerializer.legacyAmpersand().deserialize(
-                        PlainTextComponentSerializer.plainText().serialize(text)));
+            LegacyComponentSerializer.legacyAmpersand().deserialize(
+                PlainTextComponentSerializer.plainText().serialize(text)
+            )
+        );
     }
 
     /**
-     * Removes the color from the given String and returns String
-     * with unformatted colors
+     * Removes the color from the given String and returns String with unformatted
+     * colors
      *
      * @param text String to remove color from
      * @return String with no colors
@@ -67,21 +73,21 @@ public final class ColorUtils {
     }
 
     /**
-     * Removes the color from the given Collection of Components and returns List of Strings
-     * with unformatted colors
+     * Removes the color from the given Collection of Components and returns List of
+     * Strings with unformatted colors
      *
      * @param components Collection of Components to remove color from
      * @return List of Strings with no colors
      */
     public static @NotNull List<String> stripColor(@NotNull Collection<Component> components) {
         return components.stream()
-                .map(ColorUtils::stripColor)
-                .toList();
+            .map(ColorUtils::stripColor)
+            .toList();
     }
 
     /**
-     * Converts the Component to String.
-     * Will apply colors by replacing ampersand or minimessage with ampersand char
+     * Converts the Component to String. Will apply colors by replacing ampersand or
+     * minimessage with ampersand char
      *
      * @param text Component to convert
      * @return String from Component with only unformatted color codes
@@ -91,8 +97,8 @@ public final class ColorUtils {
     }
 
     /**
-     * Converts the Component to String.
-     * Will apply colors by replacing ampersand or minimessage with section char
+     * Converts the Component to String. Will apply colors by replacing ampersand or
+     * minimessage with section char
      *
      * @param text Component to convert
      * @return String from Component with only formatted color codes

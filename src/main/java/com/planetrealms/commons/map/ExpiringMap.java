@@ -24,7 +24,10 @@ public class ExpiringMap<K, V> {
 
     private void cleanup() {
         final long now = System.currentTimeMillis();
-        this.map.values().removeIf(value -> value.expiryTime < now);
+        this.map.values()
+            .removeIf(value ->
+                value.expiryTime < now
+            );
     }
 
     public void add(@NotNull K key, @NotNull V value, long timeToLive) {
@@ -42,7 +45,8 @@ public class ExpiringMap<K, V> {
         this.cleanup();
 
         final CacheEntry<V> entry = this.map.get(key);
-        if (entry == null) return null;
+        if (entry == null)
+            return null;
 
         if (entry.expiryTime < System.currentTimeMillis()) {
             this.map.remove(key);

@@ -33,7 +33,8 @@ public class InitializeStatic {
     }
 
     /**
-     * Initializes all static fields of the given class and invokes its no-args constructor
+     * Initializes all static fields of the given class and invokes its no-args
+     * constructor
      *
      * @param clazz Class to initialize
      * @see #initializeAll(Class)

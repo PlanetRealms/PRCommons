@@ -49,8 +49,8 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
     }
 
     /**
-     * Saves the entity from the manager in the current state.
-     * Will not save to database if the current state is null.
+     * Saves the entity from the manager in the current state. Will not save to
+     * database if the current state is null.
      */
     public void save() {
         final T dataToSave = this.dataReference.get();
@@ -64,6 +64,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
 
     /**
      * Create a value if it doesn't exist in the database.
+     *
      * @param dataToCreate Data to create
      * @return Whether the operation was successful or not.
      */
@@ -80,6 +81,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
 
     /**
      * Attempts to delete the data from database.
+     *
      * @return Whether the deletion was successful or not.
      */
     public boolean delete() {
@@ -96,7 +98,8 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
         this.dataReference.set(null);
 
         final T data = this.datastore.find(this.entityClass).first();
-        if (data == null) return false; // data not found
+        if (data == null)
+            return false; // data not found
 
         this.dataReference.set(data);
         return true;

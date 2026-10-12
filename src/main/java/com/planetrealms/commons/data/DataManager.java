@@ -9,6 +9,7 @@ import java.util.List;
 
 /**
  * A simple manager to ease the use of data sets.
+ *
  * @param <T> The type of data.
  */
 public abstract class DataManager<T> {
@@ -36,20 +37,25 @@ public abstract class DataManager<T> {
     }
 
     public boolean add(@NotNull T data) {
-        if (!allowDuplicates && dataSet.contains(data)) return false;
+        if (!allowDuplicates && dataSet.contains(data))
+            return false;
         return dataSet.add(data);
     }
 
     /**
      * Add multiple data to the set.
+     *
      * @param data The data to add.
-     * @return A list of duplicates (if disabled otherwise empty) that were not added.
+     * @return A list of duplicates (if disabled otherwise empty) that were not
+     * added.
      */
     public @NotNull Collection<T> addAll(@NotNull Collection<T> data) {
         List<T> duplicates = new ArrayList<>();
         for (T t : data) {
-            if (!allowDuplicates && dataSet.contains(t)) duplicates.add(t);
-            else dataSet.add(t);
+            if (!allowDuplicates && dataSet.contains(t))
+                duplicates.add(t);
+            else
+                dataSet.add(t);
         }
         return duplicates;
     }
@@ -61,8 +67,8 @@ public abstract class DataManager<T> {
 
     public @Nullable T get(int index) {
         return (dataSet.size() > index && index >= 0)
-                ? dataSet.get(index)
-                : null;
+            ? dataSet.get(index)
+            : null;
     }
 
     public boolean has(@NotNull T data) {
