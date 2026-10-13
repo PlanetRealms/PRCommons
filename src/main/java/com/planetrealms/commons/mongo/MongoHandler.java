@@ -120,17 +120,20 @@ public class MongoHandler {
 
         final MongoClient mongoClient = MongoClients.create(clientSettings);
 
-        final MorphiaConfig config = ManualMorphiaConfig.configure().uuidRepresentation(
-            UuidRepresentation.STANDARD
-        ).discriminatorKey("") // Removes discriminator keys
-            .storeEmpties(true).storeNulls(true).database(databaseName).applyIndexes(true);
+        final MorphiaConfig config = ManualMorphiaConfig.configure()
+            .uuidRepresentation(UuidRepresentation.STANDARD).discriminatorKey("") // Removes discriminator keys
+            .storeEmpties(true)
+            .storeNulls(true)
+            .database(databaseName)
+            .applyIndexes(true);
 
         final Datastore datastore = Morphia.createDatastore(mongoClient, config, classLoader);
         for (String pkg : packages) {
             final Reflections reflections = new Reflections(
-                new ConfigurationBuilder().setUrls(ClasspathHelper.forPackage(pkg, classLoader)).setClassLoaders(
-                    new ClassLoader[]{classLoader}
-                ).setScanners(Scanners.TypesAnnotated)
+                new ConfigurationBuilder()
+                    .setUrls(ClasspathHelper.forPackage(pkg, classLoader))
+                    .setClassLoaders(new ClassLoader[]{classLoader})
+                    .setScanners(Scanners.TypesAnnotated)
             );
 
             datastore.getMapper().map(List.copyOf(reflections.getTypesAnnotatedWith(Entity.class)));

@@ -159,9 +159,9 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
         // only json files
         try (Stream<Path> stream = Files.walk(folder.toPath())) {
             stream
-                .filter(path -> path.getFileName().toString().endsWith(".json")).map(Path::toFile).filter(
-                file -> !file.isDirectory()
-            ) // secondary check to make sure it's not a directory
+                .filter(path -> path.getFileName().toString().endsWith(".json"))
+                .map(Path::toFile)
+                .filter(file -> !file.isDirectory()) // secondary check to make sure it's not a directory
                 .forEach(file -> {
                     try {
                         final K name = this.getFileNameToKey(file.getName().replace(".json", ""));

@@ -40,8 +40,7 @@ public class MiniMessageConverter {
             Option.FORMAT,
             Option.GRADIENT,
             Option.FAST_RESET
-        )
-        );
+        ));
 
         private static final Pattern HEX_COLOR = Pattern.compile("[\\da-f]{6}");
         private static final Pattern LEGACY_HEX_COLOR = Pattern.compile("&([\\da-f])".repeat(6));

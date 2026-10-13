@@ -264,8 +264,7 @@ public class ModifiableAmount<T extends Number> {
                 Modifier::source,
                 LinkedHashMap::new,
                 Collectors.toList()
-            )
-        );
+            ));
     }
 
     /**
