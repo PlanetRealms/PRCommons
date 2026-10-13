@@ -1,7 +1,6 @@
 plugins {
     `java-library`
     `maven-publish`
-    id("com.planetrealms.java-conventions") version "1.2.3"
     id("io.freefair.lombok") version "9.5.0"
     id("com.gradleup.shadow") version "9.6.0"
 }
