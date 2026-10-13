@@ -401,9 +401,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         try {
             for (K key : keys) {
                 final Object id = keyToId.apply(key);
-                try (MorphiaCursor<V> cursor = datastore.find(entityClass).filter(
-                    Filters.eq(keyFieldName, id)
-                ).iterator()) {
+                try (MorphiaCursor<V> cursor = datastore.find(entityClass).filter(Filters.eq(keyFieldName, id)).iterator()) {
 
                     final List<V> values = new ArrayList<>();
                     while (cursor.hasNext()) {
