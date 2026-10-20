@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+import lombok.RequiredArgsConstructor;
 
 import java.lang.reflect.Type;
 import java.util.function.Supplier;
