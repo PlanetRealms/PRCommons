@@ -131,6 +131,18 @@ public class JSONUtils {
         return defaultValue;
     }
 
+    /**
+     * Checks if the given JsonObject has a property with the specified key and that it is not null.
+     *
+     * @param jsonObject the JsonObject to check
+     * @param key        the property key to check
+     * @return true if the object has the property and it is not null, false otherwise
+     */
+    @Contract("null, _ -> false")
+    public static boolean hasNonNull(@Nullable JsonObject jsonObject, @NotNull String key) {
+        return jsonObject != null && jsonObject.has(key) && !jsonObject.get(key).isJsonNull();
+    }
+
     public static List<String> mergeDefaultsFromResource(
         @NotNull Gson gson,
         @NotNull File file,
