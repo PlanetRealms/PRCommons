@@ -8,6 +8,5 @@ public interface DebugSource {
     /** Override to provide a shorter prefix in error codes. Defaults to name(). */
     default @NotNull String errorCodePrefix() {
         return name();
-
     }
 }
